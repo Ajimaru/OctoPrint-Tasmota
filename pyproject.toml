@@ -11,7 +11,7 @@ description = "Simple plugin to control sonoff devices that have been flashed wi
 authors = [
     { name = "jneilliii", email = "jneilliii+github@gmail.com" },
 ]
-requires-python = ">=3.7,<4"
+requires-python = ">=3.9,<3.16"
 dependencies = [
     "requests",
     "uptime",
@@ -25,11 +25,6 @@ tasmota = "octoprint_tasmota"
 
 [project.urls]
 Homepage = "https://github.com/jneilliii/OctoPrint-Tasmota"
-
-[project.optional-dependencies]
-develop = [
-    "go-task-bin",
-]
 
 [project.readme]
 file = "README.md"
