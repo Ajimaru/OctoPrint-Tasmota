@@ -2,6 +2,9 @@
 
 This plugin is to control devices that have been flashed with [Tasmota](https://github.com/arendst/Tasmota) via web calls.
 
+This is a fork of [OctoPrint-Tasmota](https://github.com/jneilliii/OctoPrint-Tasmota)
+by [jneilliii](https://plugins.octoprint.org/by_author/#jneilliii).
+
 **Requires minimum Tasmota firmware version 5.11.0.**
 
 **Single relay devices need to use 1 for index.**
@@ -15,13 +18,18 @@ This plugin is to control devices that have been flashed with [Tasmota](https://
 
 ![screenshot](tasmota_editor.png)
 
-## Setup
+## Installation
 
-Install via the bundled [Plugin Manager](https://github.com/foosel/OctoPrint/wiki/Plugin:-Plugin-Manager)
-or manually using this URL:
+In OctoPrint, open **Settings → Plugin Manager → Get More…**, paste this URL
+under **… from URL**, click **Install** and restart OctoPrint:
 
-    https://github.com/jneilliii/OctoPrint-Tasmota/archive/master.zip
+```text
+https://github.com/Ajimaru/OctoPrint-Tasmota/releases/latest/download/OctoPrint-Tasmota-latest.zip
+```
 
+The link always installs the newest stable release; updates then arrive through
+OctoPrint's Software Update. Pre-releases and older versions are on the
+[releases page](https://github.com/Ajimaru/OctoPrint-Tasmota/releases).
 
 ## Configuration
 
@@ -146,16 +154,11 @@ Once installed go into settings and enter the ip address for your Tasmota device
   ![Pi Safe Shutdown](tasmota_editor_safe_shutdown.png)
   With these options the raspberry pi will be shutdown 5 seconds after the idle timeout is reached (as configured on the main settings page) and send a backlog command to your Tasmota device to power off after a 60 second delay.
 
-## Most recent changelog
-**[1.1.6](https://github.com/jneilliii/OctoPrint-Tasmota/releases/tag/1.1.6)** (07/31/2021)
-* add more granular permissions for separating device control and viewing status/UI elements.
+## Changelog
 
-### [All releases](https://github.com/jneilliii/OctoPrint-Tasmota/releases)
+Changes are listed in the
+[release notes](https://github.com/Ajimaru/OctoPrint-Tasmota/releases).
 
 ## Get Help
 
 If you experience issues with this plugin or need assistance please use the issue tracker by clicking issues above.
-
-### Additional Plugins
-
-Check out my other plugins [here](https://plugins.octoprint.org/by_author/#jneilliii)

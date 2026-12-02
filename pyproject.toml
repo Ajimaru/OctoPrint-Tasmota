@@ -24,7 +24,7 @@ dynamic = [
 tasmota = "octoprint_tasmota"
 
 [project.urls]
-Homepage = "https://github.com/jneilliii/OctoPrint-Tasmota"
+Homepage = "https://github.com/Ajimaru/OctoPrint-Tasmota"
 
 [project.readme]
 file = "README.md"
