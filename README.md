@@ -44,7 +44,7 @@ Once installed go into settings and enter the ip address for your Tasmota device
     - When enabled auto power on enabled devices when file is uploaded to OctoPrint with the option to automatically start printing.
     - **Include uploads via web interface**
       - Enable to auto power on when uploading via the web interface rather than from a Slicer with the option to automatically start.
-      - **Automtically start print after on**
+      - **Automatically start print after on**
         - Enable to automatically start the print after the Tasmota device is powered on and printer auto connects.
   - **Connect Event Monitoring**
     - When enabled auto power on enabled devices when the Connect button is pressed in OctoPrint.
@@ -159,21 +159,3 @@ If you experience issues with this plugin or need assistance please use the issu
 ### Additional Plugins
 
 Check out my other plugins [here](https://plugins.octoprint.org/by_author/#jneilliii)
-
-### Sponsors
-- Andreas Lindermayr
-- [@TheTuxKeeper](https://github.com/thetuxkeeper)
-- [@tideline3d](https://github.com/tideline3d/)
-- [SimplyPrint](https://simplyprint.io/)
-- [Andrew Beeman](https://github.com/Kiendeleo)
-- [Calanish](https://github.com/calanish)
-- [Lachlan Bell](https://lachy.io/)
-- [Jonny Bergdahl](https://github.com/bergdahl)
-## Support My Efforts
-I, jneilliii, programmed this plugin for fun and do my best effort to support those that have issues with it, please return the favor and leave me a tip or become a Patron if you find this plugin helpful and want me to continue future development.
-
-[![Patreon](patreon-with-text-new.png)](https://www.patreon.com/jneilliii) [![paypal](paypal-with-text.png)](https://paypal.me/jneilliii)
-
-<small>No paypal.me? Send funds via PayPal to jneilliii&#64;gmail&#46;com</small>
-
-
