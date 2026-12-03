@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Tasmota plugin icon">
+  <title>Tasmota</title>
+  <defs>
+    <radialGradient id="bg-grad" cx="30%" cy="70%" r="85%">
+      <stop offset="0%" stop-color="#161c23"/>
+      <stop offset="55%" stop-color="#080a0d"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+
+    <radialGradient id="core-glow" gradientUnits="userSpaceOnUse" cx="29" cy="34" r="24">
+      <stop offset="0%" stop-color="#6fb7ff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6fb7ff" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Black backdrop -->
+  <rect x="0" y="0" width="64" height="64" rx="13" fill="url(#bg-grad)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="12.25" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.5"/>
+  <circle cx="29" cy="34" r="24" fill="url(#core-glow)"/>
+
+  <!-- Socket: face, recess, earthing clips, contact holes -->
+  <g filter="url(#soft-glow)">
+    <circle cx="29" cy="34" r="20" fill="#101b27" stroke="#cfe4ff" stroke-opacity="0.45" stroke-width="1.5"/>
+    <circle cx="29" cy="34" r="13.5" fill="#0c141d" stroke="#3a8dff" stroke-opacity="0.6" stroke-width="1.2"/>
+    <rect x="27" y="21.4" width="4" height="2.6" rx="0.8" fill="#cfe4ff" fill-opacity="0.7"/>
+    <rect x="27" y="44" width="4" height="2.6" rx="0.8" fill="#cfe4ff" fill-opacity="0.7"/>
+    <circle cx="23.5" cy="34" r="2.6" fill="#05070a" stroke="#6fb7ff" stroke-opacity="0.7" stroke-width="1"/>
+    <circle cx="34.5" cy="34" r="2.6" fill="#05070a" stroke="#6fb7ff" stroke-opacity="0.7" stroke-width="1"/>
+  </g>
+
+  <!-- Power badge -->
+  <g filter="url(#soft-glow)">
+    <circle cx="50" cy="14" r="9" fill="#05070a"/>
+    <circle cx="50" cy="14" r="9" fill="none" stroke="#ffb347" stroke-opacity="0.8" stroke-width="1.6"/>
+    <path d="M51.6 7.6 L45.6 15.4 H49.6 L48.2 20.6 L54.4 12.6 H50.4 Z" fill="#ffd166"/>
+  </g>
+</svg>
