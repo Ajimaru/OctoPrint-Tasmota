@@ -1,4 +1,14 @@
-# OctoPrint-Tasmota
+<!-- markdownlint-disable MD033 MD041 -->
+<p align="center">
+  <img
+    src="assets/img/tasmota.svg"
+    alt="OctoPrint-Tasmota logo"
+    width="64"
+    height="64"
+  />
+</p>
+<h1 align="center">OctoPrint-Tasmota</h1>
+<!-- markdownlint-enable MD033 MD041 -->
 
 This plugin is to control devices that have been flashed with [Tasmota](https://github.com/arendst/Tasmota) via web calls.
 
@@ -158,6 +168,10 @@ Once installed go into settings and enter the ip address for your Tasmota device
 
 Changes are listed in the
 [release notes](https://github.com/Ajimaru/OctoPrint-Tasmota/releases).
+
+## Code of Conduct
+
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
 ## Get Help
 
