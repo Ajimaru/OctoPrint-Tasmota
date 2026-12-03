@@ -210,6 +210,16 @@ class tasmotaPlugin(
             "request_timeout": 3,
         }
 
+    def on_settings_load(self):
+        data = super().on_settings_load()
+        # Device passwords only go to users who may change the settings; the others
+        # never send them back, and switching uses the stored credentials.
+        if not Permissions.SETTINGS.can():
+            for plug in data.get("arrSmartplugs") or []:
+                if isinstance(plug, dict) and "password" in plug:
+                    plug["password"] = ""
+        return data
+
     def on_settings_save(self, data):
         old_debug_logging = self._settings.get_boolean(["debug_logging"])
         old_polling_value = self._settings.get_boolean(["pollingEnabled"])
@@ -933,6 +943,12 @@ class tasmotaPlugin(
     def on_api_command(self, command, data):
         self._tasmota_logger.debug(data)
         if not Permissions.PLUGIN_TASMOTA_CONTROL.can():
+            return flask.make_response("Insufficient rights", 403)
+        # These two contact the host and credentials named in the request: settings
+        # editors only, like the device editor that sends them.
+        if command in ("checkSetOption26", "setSetOption26") and not (
+            Permissions.SETTINGS.can()
+        ):
             return flask.make_response("Insufficient rights", 403)
 
         if command == "turnOn":

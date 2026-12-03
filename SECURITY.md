@@ -11,11 +11,13 @@ How the Tasmota plugin handles devices and commands:
 
 - **Permissions.** Switching devices needs the plugin's *Control Devices*
   permission (marked dangerous; admins and users by default); its UI elements
-  need *View UI Elements*. The plugin's API requires a logged-in user.
+  need *View UI Elements*. The plugin's API requires a logged-in user. The
+  device editor's `SetOption26` check needs OctoPrint's *Settings* permission.
 - **Device access.** Devices are controlled through the Tasmota web API over
   plain HTTP. Optional device credentials are stored in OctoPrint's settings
-  and sent to the device as URL parameters, as that API expects. Keep the
-  devices on a trusted network.
+  and sent to the device as URL parameters, as that API expects. Device
+  passwords only reach the browsers of users who can change the settings. Keep
+  the devices on a trusted network.
 - **G-code control.** Print files can switch a configured device with
   `M80 <ip> <index>` or `M81 <ip> <index>`, but only if G-code control is
   enabled for that device.
