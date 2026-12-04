@@ -43,10 +43,6 @@ The **Tasmota** tab plots total energy, current, power and cost (total kWh × **
 kWh**) for devices with power monitoring, plus temperature and humidity of attached sensors.
 Pick the time range with **Start** and **End** and click **Update**; the legend can be toggled.
 
-> [!NOTE]
-> The Current and Power plots are labelled the wrong way round in the current version:
-> the plot titled "Current" shows the power in watts and vice versa.
-
 ## Automatic switching
 
 - **Power on** when you press **Connect** or upload a file with "print after upload", and

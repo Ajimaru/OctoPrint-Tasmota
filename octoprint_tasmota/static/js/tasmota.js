@@ -683,12 +683,12 @@ $(function () {
                             trace["y"] = data.energy_data[i][j].split(",");
                             switch (j) {
                                 case 2: // current
-                                    trace["xaxis"] = "x3";
-                                    trace["yaxis"] = "y3";
-                                    break;
-                                case 3: // power
                                     trace["xaxis"] = "x2";
                                     trace["yaxis"] = "y2";
+                                    break;
+                                case 3: // power
+                                    trace["xaxis"] = "x3";
+                                    trace["yaxis"] = "y3";
                                     break;
                                 case 4: // total
                                     trace["xaxis"] = "x";
