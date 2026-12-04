@@ -1,0 +1,84 @@
+<!-- markdownlint-disable MD033 -->
+
+# User Guide
+
+The Tasmota plugin switches devices flashed with [Tasmota](https://github.com/arendst/Tasmota)
+from OctoPrint: the printer's power, lights, fans or anything else on a smart plug or relay.
+It can switch them automatically around prints, records the energy use of devices with power
+monitoring and reads attached sensors. Settings are described on the
+[Configuration](Configuration.md) page.
+
+## Navbar buttons
+
+<img src="../assets/img/navbar.png" width="325" alt="Navbar with one icon per Tasmota device">
+
+Each device gets an icon in the navbar, coloured by its state (on, off, unknown). Click it to
+switch the device; with **Warning Prompt** on, the plugin asks first, and with **Warn While
+Printing** also during a print.
+
+## How it works
+
+```mermaid
+flowchart LR
+    ui["Navbar buttons<br/>and settings"] -- "turnOn / turnOff" --> plugin["Tasmota plugin"]
+    events["OctoPrint events<br/>connect · upload · error<br/>disconnect · print done"] --> plugin
+    gcode["G-code<br/>M80 / M81"] --> plugin
+    temps["Temperatures"] -- "thermal runaway" --> plugin
+    idle["Idle timer"] -- "power off on idle" --> plugin
+    plugin -- "HTTP /cm?cmnd=…" --> device["Tasmota device"]
+    device -- "Status 0: power, energy, sensors" --> plugin
+    plugin --> db[("energy_data.db<br/>sensor_data.db")]
+    db --> chart["Energy graph tab"]
+```
+
+The plugin talks to each device over Tasmota's HTTP API (`/cm?cmnd=…`). Status requests
+return the relay state and, if available, energy and sensor readings; those are stored in two
+small SQLite databases in the plugin's data folder.
+
+## Energy graph
+
+<img src="../assets/img/energy.png" width="588" alt="Energy graph with total energy, current, power and cost">
+
+The **Tasmota** tab plots total energy, current, power and cost (total kWh × **Cost per
+kWh**) for devices with power monitoring, plus temperature and humidity of attached sensors.
+Pick the time range with **Start** and **End** and click **Update**; the legend can be toggled.
+
+> [!NOTE]
+> The Current and Power plots are labelled the wrong way round in the current version:
+> the plot titled "Current" shows the power in watts and vice versa.
+
+## Automatic switching
+
+- **Power on** when you press **Connect** or upload a file with "print after upload", and
+  optionally connect to the printer and start the print once it is on.
+- **Power off** on idle, after the idle timeout, once the heaters have cooled down and the
+  timelapse is rendered. A countdown with a cancel button appears first.
+- **Safety:** power off on thermal runaway, on a printer error or when the printer
+  disconnects.
+- **G-code:** `M80 <ip> <index>` and `M81 <ip> <index>` switch a device from a print file.
+- **@-commands:** `@TASMOTAON <ip> <index>` and `@TASMOTAOFF <ip> <index>` do the same;
+  `@TASMOTAIDLEON` and `@TASMOTAIDLEOFF` switch "power off on idle" on and off.
+
+## Example: safe shutdown of the Raspberry Pi
+
+<img src="../assets/img/safe-shutdown.png" width="640" alt="Tasmota Editor configured for a safe Pi shutdown">
+
+With these options the plugin runs `sudo shutdown -h now` 5 seconds after the idle timeout is
+reached and sends the device a countdown command, so the plug switches off 60 seconds later,
+after the Pi has shut down.
+
+## Troubleshooting
+
+### A device stays grey (unknown)
+
+Check the IP and index with **Verify** in the editor, and the **Request Timeout**. On Tasmota
+15.5.0 or newer, enable `SetOption128 ON` on the device.
+
+### Nothing in the energy graph
+
+Only devices with power monitoring report energy data. Make sure status polling is on or
+the device has been checked recently, and pick a time range that contains data.
+
+### More information
+
+Enable **debug logging** and look at `plugin_tasmota_debug.log`.
