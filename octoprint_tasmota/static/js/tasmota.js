@@ -1,10 +1,16 @@
-/*
- * View model for OctoPrint-Tasmota
+/**
+ * View model for OctoPrint-Tasmota: navbar buttons, device editor, energy graph and
+ * automatic power off.
  *
  * Author: jneilliii
  * License: AGPLv3
  */
 $(function () {
+    /**
+     * View model behind the navbar buttons, the Tasmota tab and the settings.
+     *
+     * @param {Array} parameters - Injected settings, login state, files and access view models.
+     */
     function tasmotaViewModel(parameters) {
         var self = this;
 
@@ -19,14 +25,28 @@ $(function () {
         self.arrSmartplugsLEDColors = ko.observableDictionary({});
         self.isPrinting = ko.observable(false);
         self.processing_api_request = ko.observable(false);
+        /**
+         * @param {Object} data - Device.
+         * @returns {string} The `M80` command that powers this device on.
+         */
         self.gcodeOnString = function (data) {
             return "M80 " + data.ip() + " " + data.idx();
         };
+        /**
+         * @param {Object} data - Device.
+         * @returns {string} The `M81` command that powers this device off.
+         */
         self.gcodeOffString = function (data) {
             return "M81 " + data.ip() + " " + data.idx();
         };
         self.selectedPlug = ko.observable();
         self.processing = ko.observableArray([]);
+        /**
+         * Icon colour for the device's current state.
+         *
+         * @param {Object} data - Device.
+         * @returns {string} On, off or unknown colour.
+         */
         self.get_color = function (data) {
             switch (self.arrSmartplugsStates.get(data.ip() + "_" + data.idx())()) {
                 case "on":
@@ -65,6 +85,12 @@ $(function () {
                 : "Enable Automatic Power Off";
         });
 
+        /**
+         * Extend the file list's details with model size, filament and the estimated power cost.
+         *
+         * @param {Object} data - File entry.
+         * @returns {string} HTML for the details popover.
+         */
         self.filesViewModel.getAdditionalData = function (data) {
             var output = "";
             if (data["gcodeAnalysis"]) {
@@ -179,6 +205,7 @@ $(function () {
             }
         };
 
+        /** Tell the server to switch power off on idle on or off, following the toggle. */
         self.onAutomaticShutdownEvent = function () {
             if (self.automaticShutdownEnabled()) {
                 $.ajax({
@@ -205,6 +232,7 @@ $(function () {
 
         self.automaticShutdownEnabled.subscribe(self.onAutomaticShutdownEvent, self);
 
+        /** Toggle power off on idle from the sidebar button. */
         self.onToggleAutomaticShutdown = function (data) {
             if (self.automaticShutdownEnabled()) {
                 self.automaticShutdownEnabled(false);
@@ -213,6 +241,11 @@ $(function () {
             }
         };
 
+        /**
+         * Close the power-off countdown and ask the server to cancel it.
+         *
+         * @param {*} abortShutdownValue - Value passed by the countdown notice.
+         */
         self.abortShutdown = function (abortShutdownValue) {
             self.timeoutPopup.remove();
             self.timeoutPopup = undefined;
@@ -232,6 +265,7 @@ $(function () {
         );
         self.graph_end_date = ko.observable(moment().format("YYYY-MM-DDTHH:mm"));
 
+        /** OctoPrint callback: load the device list from the settings. */
         self.onBeforeBinding = function () {
             self.arrSmartplugs(self.settings.settings.plugins.tasmota.arrSmartplugs());
             $("li#tab_plugin_tasmota_link a").attr(
@@ -240,15 +274,22 @@ $(function () {
             );
         };
 
+        /** OctoPrint callback: check the state of every device. */
         self.onAllBound = function () {
             self.checkStatuses();
         };
 
+        /** OctoPrint event: reload the settings and the device list after a save. */
         self.onEventSettingsUpdated = function (payload) {
             self.settings.requestData();
             self.arrSmartplugs(self.settings.settings.plugins.tasmota.arrSmartplugs());
         };
 
+        /**
+         * OctoPrint event: remember whether a print is running, for the power-off warning.
+         *
+         * @param {Object} payload - Event payload with `state_id`.
+         */
         self.onEventPrinterStateChanged = function (payload) {
             if (payload.state_id == "PRINTING" || payload.state_id == "PAUSED") {
                 self.isPrinting(true);
@@ -257,6 +298,9 @@ $(function () {
             }
         };
 
+        /**
+         * @returns {string} The browser's default background colour.
+         */
         self.getDefaultBackground = function () {
             // have to add to the document in order to use getComputedStyle
             var div = document.createElement("div");
@@ -266,6 +310,12 @@ $(function () {
             return bg;
         };
 
+        /**
+         * Find the background colour an element effectively shows, so the graph matches the theme.
+         *
+         * @param {Element} el - Element to inspect.
+         * @returns {string} CSS colour.
+         */
         self.getInheritedBackgroundColor = function (el) {
             // get default style for current browser
             if (!self.defaultStyle) {
@@ -285,6 +335,7 @@ $(function () {
             return self.getInheritedBackgroundColor(el.parentElement);
         };
 
+        /** Load energy and sensor data for the selected time range and draw the Plotly graph. */
         self.plotEnergyData = function () {
             if (!self.show_ui_elements()) {
                 return;
@@ -706,17 +757,25 @@ $(function () {
 
         self.legend_visible = ko.observable(false);
 
+        /** Show or hide the graph legend. */
         self.toggle_legend = function () {
             self.legend_visible(self.legend_visible() ? false : true);
             Plotly.relayout("tasmota_graph", {showlegend: self.legend_visible()});
         };
 
+        /**
+         * OctoPrint callback: draw the graph when the Tasmota tab opens.
+         *
+         * @param {string} current - Selector of the tab now shown.
+         * @param {string} previous - Selector of the tab shown before.
+         */
         self.onTabChange = function (current, previous) {
             if (current === "#tab_plugin_tasmota") {
                 self.plotEnergyData();
             }
         };
 
+        /** Open the editor with a new device using the defaults. */
         self.addPlug = function () {
             self.selectedPlug({
                 ip: ko.observable(""),
@@ -765,19 +824,40 @@ $(function () {
             $("#TasmotaEditor").modal("show");
         };
 
+        /**
+         * Open the editor for a device.
+         *
+         * @param {Object} data - Device.
+         */
         self.editPlug = function (data) {
             self.selectedPlug(data);
             $("#TasmotaEditor").modal("show");
         };
 
+        /**
+         * Remove a device from the list; saved with the settings.
+         *
+         * @param {Object} row - Device.
+         */
         self.removePlug = function (row) {
             self.settings.settings.plugins.tasmota.arrSmartplugs.remove(row);
         };
 
+        /**
+         * Stop showing a device as busy.
+         *
+         * @param {Object} data - Device.
+         */
         self.cancelClick = function (data) {
             self.processing.remove(data.ip());
         };
 
+        /**
+         * OctoPrint callback: apply device states, power-off countdowns and other plugin messages.
+         *
+         * @param {string} plugin - Sending plugin's identifier.
+         * @param {Object} data - Push message.
+         */
         self.onDataUpdaterPluginMessage = function (plugin, data) {
             if (plugin != "tasmota" || !data) {
                 return;
@@ -980,6 +1060,11 @@ $(function () {
             }
         };
 
+        /**
+         * Switch a device from its navbar button, depending on its current state.
+         *
+         * @param {Object} data - Device.
+         */
         self.toggleRelay = function (data) {
             if (
                 data.is_sensor_only() ||
@@ -1002,10 +1087,18 @@ $(function () {
             }
         };
 
+        /**
+         * @param {Object} data - Device to power on.
+         */
         self.turnOn = function (data) {
             self.sendTurnOn(data);
         };
 
+        /**
+         * Send the power-on command for a device.
+         *
+         * @param {Object} data - Device.
+         */
         self.sendTurnOn = function (data) {
             $.ajax({
                 url: API_BASEURL + "plugin/tasmota",
@@ -1026,6 +1119,11 @@ $(function () {
             });
         };
 
+        /**
+         * Power a device off, asking first when its warning options say so.
+         *
+         * @param {Object} data - Device.
+         */
         self.turnOff = function (data) {
             if (
                 (data.displayWarning() || (self.isPrinting() && data.warnPrinting())) &&
@@ -1039,6 +1137,11 @@ $(function () {
             }
         };
 
+        /**
+         * Send the power-off command for a device.
+         *
+         * @param {Object} data - Device.
+         */
         self.sendTurnOff = function (data) {
             $.ajax({
                 url: API_BASEURL + "plugin/tasmota",
@@ -1059,6 +1162,12 @@ $(function () {
             });
         };
 
+        /**
+         * Editor button: read the device's `SetOption26` (relay naming in JSON replies).
+         *
+         * @param {Object} data - Device in the editor.
+         * @param {Event} evt - Click event.
+         */
         self.checkSetOption26 = function (data, evt) {
             evt.currentTarget.blur();
             $.ajax({
@@ -1103,6 +1212,11 @@ $(function () {
             });
         };
 
+        /**
+         * Ask the server for a device's current state.
+         *
+         * @param {Object} data - Device.
+         */
         self.checkStatus = function (data) {
             if (self.show_ui_elements()) {
                 OctoPrint.simpleApiGet("tasmota", {
@@ -1113,6 +1227,7 @@ $(function () {
             }
         };
 
+        /** Check the state of every configured device. */
         self.checkStatuses = function () {
             ko.utils.arrayForEach(
                 self.settings.settings.plugins.tasmota.arrSmartplugs(),

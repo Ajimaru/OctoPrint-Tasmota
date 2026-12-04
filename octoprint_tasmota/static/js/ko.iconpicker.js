@@ -1,4 +1,15 @@
+/**
+ * Knockout binding `iconpicker` for the icon field of the device editor.
+ */
+
 ko.bindingHandlers.iconpicker = {
+    /**
+     * Set up the icon picker and write the chosen icon back to the observable.
+     *
+     * @param {Element} element - Bound input element.
+     * @param {Function} valueAccessor - Returns the bound observable.
+     * @param {Function} allBindingsAccessor - Other bindings, e.g. `iconpickerOptions`.
+     */
     init: function (element, valueAccessor, allBindingsAccessor) {
         //initialize iconpicker with some optional options
         var options = allBindingsAccessor().iconpickerOptions || {};
@@ -18,7 +29,12 @@ ko.bindingHandlers.iconpicker = {
             $(element).iconpicker("destroy");
         });
     },
-    //update the control when the view model changes
+    /**
+     * update the control when the view model changes
+     *
+     * @param {Element} element - Bound input element.
+     * @param {Function} valueAccessor - Returns the bound observable.
+     */
     update: function (element, valueAccessor) {
         var value = ko.utils.unwrapObservable(valueAccessor());
         $(element).attr("data-selected", value);

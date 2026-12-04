@@ -1,32 +1,57 @@
 <!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
-  <img
-    src="assets/img/tasmota.svg"
-    alt="OctoPrint-Tasmota logo"
-    width="64"
-    height="64"
-  />
+  <img src="assets/img/tasmota.svg" alt="OctoPrint‑Tasmota icon" width="96" />
 </p>
-<h1 align="center">OctoPrint-Tasmota</h1>
+<h1 align="center">OctoPrint‑Tasmota</h1>
 <!-- markdownlint-enable MD033 MD041 -->
 
-This plugin is to control devices that have been flashed with [Tasmota](https://github.com/arendst/Tasmota) via web calls.
+[![License](https://img.shields.io/github/license/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=gnu&logoColor=white)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9--3.15-blue?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
+[![OctoPrint](https://img.shields.io/badge/OctoPrint-1.10.0%2B-blue?style=flat-square&logo=octoprint&logoColor=white)](https://octoprint.org)
+[![Release](https://img.shields.io/github/v/release/Ajimaru/OctoPrint-Tasmota?sort=semver&style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/releases/latest)
+[![Pre-release](https://img.shields.io/github/v/release/Ajimaru/OctoPrint-Tasmota?include_prereleases&sort=semver&label=pre-release&style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/releases)
+[![Downloads](https://img.shields.io/github/downloads/Ajimaru/OctoPrint-Tasmota/total?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/releases)
+[![Made with Love](https://img.shields.io/badge/made_with-%E2%9D%A4%EF%B8%8F-ff69b4?style=flat-square)](https://github.com/Ajimaru/OctoPrint-Tasmota)
 
-This is a fork of [OctoPrint-Tasmota](https://github.com/jneilliii/OctoPrint-Tasmota)
-by [jneilliii](https://plugins.octoprint.org/by_author/#jneilliii).
+**Switches Tasmota smart plugs and relays from OctoPrint, by hand or automatically around your prints.**\
+**Records the energy use of power-monitoring plugs and powers off when the printer is idle.**
 
-**Requires minimum Tasmota firmware version 5.11.0.**
+<!-- markdownlint-disable MD033 -->
+<p align="center">
+  <img src="assets/img/energy.png" width="440" alt="Energy graph with total energy, current, power and cost">
+  <br>
+  <em>Energy graph – consumption and cost of power-monitoring plugs over time</em>
+</p>
 
-**Single relay devices need to use 1 for index.**
+<br>
 
-**WARNING:** Tasmota firmware version 15.5.0+ requires `SetOption128 ON` to allow HTTP API communication. [Issue 221](https://github.com/jneilliii/OctoPrint-Tasmota/issues/221)
+<p align="center">
+  <img src="assets/img/device-editor.png" width="560" alt="Tasmota Editor with the options of one device">
+  <br>
+  <em>Device editor – what each plug does on connect, upload, idle, error and more</em>
+</p>
 
-##  Screenshots
-![screenshot](screenshot.png)
+<!-- markdownlint-enable MD033 -->
 
-![screenshot](settings.png)
+## Highlights
 
-![screenshot](tasmota_editor.png)
+- 🔌 **Navbar switches** – one icon per device, coloured by its state
+- 🤖 **Automation** – on with connect or upload, off on idle, error, disconnect or thermal runaway
+- 💤 **Power off on idle** – waits for cool-down and the timelapse, with a cancel countdown
+- 📈 **Energy graph** – power, energy and cost of plugs with power monitoring, plus sensor values
+- 🧾 **G-code and @-commands** – `M80`/`M81` and `@TASMOTAON`/`@TASMOTAOFF` from print files
+- 🛡️ **Safe shutdown** – Tasmota countdown timers and system commands for a clean Pi shutdown
+
+## About this fork
+
+Forked from [jneilliii/OctoPrint-Tasmota](https://github.com/jneilliii/OctoPrint-Tasmota) by **jneilliii**.
+
+> [!NOTE]
+> I maintain this fork for my own printer setup with the help of
+> AI, and if it helps others, even better. I have tested my changes to the best of my
+> knowledge and ability; every change runs through CI and security scanning
+> (CodeQL, secret scanning). Disclosed here per the OctoPrint plugin guidelines. Issues
+> and discussions are welcome.
 
 ## Installation
 
@@ -41,138 +66,82 @@ The link always installs the newest stable release; updates then arrive through
 OctoPrint's Software Update. Pre-releases and older versions are on the
 [releases page](https://github.com/Ajimaru/OctoPrint-Tasmota/releases).
 
-## Configuration
+## Documentation
 
-Once installed go into settings and enter the ip address for your Tasmota device. Adjust additional settings as needed.
+Configuration, usage and development notes live in the **[wiki](https://github.com/Ajimaru/OctoPrint-Tasmota/wiki)**:
 
-## Settings Explained
-
-- ### General
-  - **Enable thermal runaway monitoring.**
-    - When enabled if temperatures exceed configured maximums enabled relay will be powered off.
-    - **Max Bed Temp**
-      - Maximum temperature bed can reach before automatic power off is triggered.
-    - **Max Extruder Temp**
-      - Maximum temperature extruders can reach before automatic power off is triggered.
-  - **Error Event Monitoring**
-    - When enabled if printer reports an error relays with the option enabled will be automatically powered off.
-  - **Disconnect Event Monitoring**
-    - When enabled if printer becomes disconnected relays with the option enabled will be automatically powered off.
-  - **Upload Event Monitoring**
-    - When enabled auto power on enabled devices when file is uploaded to OctoPrint with the option to automatically start printing.
-    - **Include uploads via web interface**
-      - Enable to auto power on when uploading via the web interface rather than from a Slicer with the option to automatically start.
-      - **Automatically start print after on**
-        - Enable to automatically start the print after the Tasmota device is powered on and printer auto connects.
-  - **Connect Event Monitoring**
-    - When enabled auto power on enabled devices when the Connect button is pressed in OctoPrint.
-  - **Enable polling of status.**
-    - When enabled the status of relays will be checked based on the Polling Interval supplied.
-    - **Polling Interval**
-      - How many minutes between status checks of all relays when polling is enabled.
-  - **Cost per kWh**
-    - Amount used to multiply total kWh by to estimate power cost. Leave 0 if you do not have a power reporting device.
-  - **Request Timeout**
-    - How many seconds to wait for responses from tasmota device before it is considered offline.
-  - **Enable debug logging.**
-    - Report additional information in plugin_tasmota_debug.log for troubleshooting.
-  - **Power Off on Idle**
-    - Automatically power off all relays with the option Off on Idle enabled after configured idle timeout, target tempoerature is reached, and timelapse is completed.
-    - **Abort Power Off Timeout**
-      - Pop up will be displayed for this amount of time in seconds to allow for delaying power off of relays.
-    - **Idle Timeout**
-      - Amount of time that will lapse before printer is considered idle and relays will be powered off.
-    - **Idle Target Temperature**
-      - Power off will be delayed until all heaters reach this temperature.
-    - **GCode Commands to Ignore for Idle**
-      - Comma separated list of gcode commands to ignore for determining printer idle state.
-    - **Wait for Timelapse**
-      - When enabled idle power off will wait for timelapse to complete before powering off. Uncheck this to not wait, helpful for very long prints and timelapse rendering.
-- ### Device Specific
-  - **IP**
-    - The ip or hostname of tasmota device.
-  - **Index**
-    - Index of the relay, specifically used for multiple plug relay devices. Leave blank for single relay devices.
-  - **Label**
-    - Name to display on hover of the navbar button.
-  - **Username**
-    - Username to connect to web interface. Currently, not configurable in Tasmota, use the default username admin.
-  - **Password**
-    - Password configured for Web Admin Portal of Tasmota device.
-  - **Verify**
-    - Use this button to make sure that the plugin can communicate with your Tasmota device.
-  - **On Color**
-    - Color to display when device is on.
-  - **Off Color**
-    - Color to display when device is off.
-  - **Unknown Color**
-    - Color to display when device status is unknown.
-  - **Icon Class**
-    - Icon class name from the [fontawesome](https://fontawesome.com/icons?d=gallery&m=free) library.
-  - **LED**
-    - Is an LED or WS2812 type device connected, enter brightness value as percentage.
-  - **Sensor Identifier**
-    - Sensor identifier for connected sensors, ie DHT11 or BME280
-  - **On with Upload**
-    - Automatically power on when file is uploaded with the option to start printing automatically.
-  - **On with Connect**
-    - Automatically power on when pressing Connect button.
-  - **Off on Idle**
-    - Automatically power off when printer is idle.
-  - **Thermal Runaway**
-    - Power off if temperature exceeds configured max temperatures.
-  - **Off on Error**
-    - Automatically power off this relay when Error Event Monitoring is enabled.
-  - **Off on Disconnect**
-    - Automatically power off this relay when Disconnect Event Monitoring is enabled.
-  - **Auto Connect**
-    - Automatically connect to your printer after configured delay from power on.
-  - **Auto Disconnect**
-    - Automatically disconnect from printer and then power off relay after configured delay.
-  - **Warning Prompt**
-    - Prompt for confirmation before powering off via the navbar button.
-  - **Warn While Printing**
-    - Prompt for confirmation before powering off when a print is active.
-  - **Use Countdown Timers**
-    - Use Tasmota's built-in countdown functionality to offload the power operations. Helpful for safe shutdown of pi.
-    - **On Delay Countdown**
-      - Amount of delay in seconds for powering on device.
-    - **Off Delay Countdown**
-      - Amount of delay in seconds for powering off device.
-  - **GCODE On / Off Trigger**
-      - When checked this will enable the processing of M80 and M81 commands from gcode to power on/off plug.  Syntax for gcode command is M80/M81 followed by hostname/ip and index.  For example if your plug is 192.168.1.2 and index of 1 your gcode command would be **M80 192.168.1.2 1**
-      - **GCODE On Delay**
-        - Amount of delay in seconds before powering on device.
-      - **GCODE Off Delay**
-        - Amount of delay in seconds for powering off device.
-  - **Run System Command After On**
-    - When checked will run the system command configured in setting below after sending on command to device.
-    - **System Command to Run**
-      - System command to run after the on command is sent to device.
-    - **Delay**
-      - Delay in seconds before system command is run.
-  - **Run System Command Before Off**
-    - When checked will run the system command configured in setting below before sending off command to device.
-    - **System Command to Run**
-      - System command to run before the on command is sent to device.
-    - **Delay**
-      - Delay in seconds after system command is run before powering off device.
-
-## Examples
-
-- **Pi Safe Shutdown**
-  ![Pi Safe Shutdown](tasmota_editor_safe_shutdown.png)
-  With these options the raspberry pi will be shutdown 5 seconds after the idle timeout is reached (as configured on the main settings page) and send a backlog command to your Tasmota device to power off after a 60 second delay.
-
-## Changelog
-
-Changes are listed in the
-[release notes](https://github.com/Ajimaru/OctoPrint-Tasmota/releases).
+- [Configuration](https://github.com/Ajimaru/OctoPrint-Tasmota/wiki/Configuration) – general options and every device option
+- [User Guide](https://github.com/Ajimaru/OctoPrint-Tasmota/wiki/User-Guide) – switching, automation, energy graph and examples
+- [Development Guide](https://github.com/Ajimaru/OctoPrint-Tasmota/wiki/Development-Guide) – hooks, API and code reference
 
 ## Code of Conduct
 
 This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
-## Get Help
+## License
 
-If you experience issues with this plugin or need assistance please use the issue tracker by clicking issues above.
+AGPL-3.0-or-later, like the original project – see [LICENSE](LICENSE). The original
+repository declares the license only in its package metadata; this fork adds the license text.
+
+## Support
+
+- 🐛 [Issues](https://github.com/Ajimaru/OctoPrint-Tasmota/issues) – bug reports and feature requests
+- 💬 [Discussions](https://github.com/Ajimaru/OctoPrint-Tasmota/discussions) – questions, ideas and show-and-tell
+
+## 100% Badge Coverage
+
+Every status and quality badge of this project, grouped by topic.
+
+<!-- markdownlint-disable MD033 -->
+<details>
+<summary>Show all badges</summary>
+
+### 🏗️ Build & Test
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-Tasmota/ci.yml?branch=master&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/actions/workflows/ci.yml?query=branch%3Amaster)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-Tasmota/codeql.yml?branch=master&style=flat-square&label=CodeQL&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/actions/workflows/codeql.yml?query=branch%3Amaster)
+[![Release](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-Tasmota/release.yaml?style=flat-square&label=release&logo=githubactions&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/actions/workflows/release.yaml)
+[![Wiki sync](https://img.shields.io/github/actions/workflow/status/Ajimaru/OctoPrint-Tasmota/wiki-sync.yml?branch=master&style=flat-square&label=wiki&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/actions/workflows/wiki-sync.yml?query=branch%3Amaster)
+
+### 🧪 Code Quality
+
+[![Code style: Ruff](https://img.shields.io/badge/code%20style-ruff-261230?style=flat-square&logo=ruff&logoColor=D7FF64)](https://github.com/astral-sh/ruff)
+[![Imports: isort](https://img.shields.io/badge/%20imports-isort-%231674b1?style=flat-square&labelColor=ef8336&logo=python&logoColor=white)](https://pycqa.github.io/isort/)
+[![Code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4?style=flat-square&logo=prettier&logoColor=white)](https://github.com/prettier/prettier)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?style=flat-square&logo=pre-commit&logoColor=white)](https://pre-commit.com/)
+[![Codacy](https://img.shields.io/badge/code%20quality-not%20set%20up-lightgrey?style=flat-square&logo=codacy&logoColor=white)](https://app.codacy.com/gh/Ajimaru/OctoPrint-Tasmota/dashboard)
+[![Coverage](https://img.shields.io/codecov/c/github/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=codecov&logoColor=white)](https://codecov.io/gh/Ajimaru/OctoPrint-Tasmota)
+
+### 🔄 Release
+
+[![Versioning: PEP 440](https://img.shields.io/badge/versioning-PEP%20440-blue?style=flat-square&logo=python&logoColor=white)](https://peps.python.org/pep-0440/)
+[![Release date](https://img.shields.io/github/release-date/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/releases)
+[![Maintenance](https://img.shields.io/maintenance/yes/2026?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/graphs/commit-activity)
+
+### 📊 Activity
+
+[![Open issues](https://img.shields.io/github/issues/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/issues?q=is%3Aissue%20state%3Aopen)
+[![Closed issues](https://img.shields.io/github/issues-closed-raw/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/issues?q=is%3Aissue%20state%3Aclosed)
+[![Open PRs](https://img.shields.io/github/issues-pr/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/pulls?q=is%3Apr%20is%3Aopen)
+[![Closed PRs](https://img.shields.io/github/issues-pr-closed/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/pulls?q=is%3Apr%20is%3Aclosed)
+[![Last commit](https://img.shields.io/github/last-commit/Ajimaru/OctoPrint-Tasmota/master?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/commits/master)
+[![Commit activity](https://img.shields.io/github/commit-activity/y/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/graphs/commit-activity)
+[![Contributors](https://img.shields.io/github/contributors/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)](https://github.com/Ajimaru/OctoPrint-Tasmota/graphs/contributors)
+
+### 🧾 Metadata
+
+![Code size](https://img.shields.io/github/languages/code-size/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)
+[![Security policy](https://img.shields.io/badge/security-policy-blue?style=flat-square&logo=github&logoColor=white)](SECURITY.md)
+![Languages](https://img.shields.io/github/languages/count/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)
+![Top language](https://img.shields.io/github/languages/top/Ajimaru/OctoPrint-Tasmota?style=flat-square&logo=github&logoColor=white)
+
+</details>
+<!-- markdownlint-enable MD033 -->
+
+---
+
+![Stars](https://img.shields.io/github/stars/Ajimaru/OctoPrint-Tasmota?style=social&logo=github)
+![Forks](https://img.shields.io/github/forks/Ajimaru/OctoPrint-Tasmota?style=social&logo=github)
+![Watchers](https://img.shields.io/github/watchers/Ajimaru/OctoPrint-Tasmota?style=social&logo=github)
+
+**Like this plugin?** ⭐ Star the repo and share it with the OctoPrint community!
