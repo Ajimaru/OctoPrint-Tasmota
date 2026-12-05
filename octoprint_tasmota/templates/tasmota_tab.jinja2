@@ -4,7 +4,7 @@
 <div class="row-fluid" data-bind="visible: show_ui_elements">
     <div class="btn-group pull-right">
         <button class="btn btn-mini"
-                title="Toggle Legend"
+                title="{{ _('Toggle Legend') }}"
                 data-bind="click: toggle_legend,css: { active: legend_visible() }">
             <i class="fa fa-list"></i>
         </button>
@@ -33,7 +33,7 @@
             <button class="btn btn-primary"
                     data-bind="click: plotEnergyData, disable: graph_end_date() <= graph_start_date() || processing_api_request"><i class="fa fa-spinner fa-spin"
                                                                                                                                     data-bind="visible: processing_api_request"
-                                                                                                                                    style="display: none"></i> Update</button>
+                                                                                                                                    style="display: none"></i> {{ _("Update") }}</button>
         </div>
     </div>
 </div>

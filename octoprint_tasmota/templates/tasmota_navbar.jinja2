@@ -19,7 +19,7 @@
     </div>
     <div class="modal-body">
         <p>
-            <!--ko text: label() + ' (' + ip() + ')'--><!--/ko--> is currently <!--ko text: $root.arrSmartplugsStates.get(ip()+'_'+idx())()--><!--/ko-->.
+            <span data-bind="text: $root.plugStateText($data)"></span>
         </p>
         <p>{{ _("Are you sure you want to proceed?") }}</p>
     </div>

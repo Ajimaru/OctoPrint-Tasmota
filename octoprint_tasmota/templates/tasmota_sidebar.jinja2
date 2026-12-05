@@ -4,7 +4,7 @@
      data-bind="foreach: filteredSmartplugs"
      style="display: none">
     <div class="row-fluid" data-bind="css: currentState">
-        Plug: <strong data-bind="text: label"></strong>
+        {{ _("Plug:") }} <strong data-bind="text: label"></strong>
         <br />
     </div>
 </div>

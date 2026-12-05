@@ -79,10 +79,27 @@ $(function () {
             return self.filteredSmartplugs().length > 0 && self.show_ui_elements();
         });
 
+        /**
+         * Confirmation dialog text: the plug and its current state.
+         *
+         * @param {Object} plug - The selected plug.
+         * @returns {string} The localized sentence.
+         */
+        self.plugStateText = function (plug) {
+            // New devices from addPlug() have no label yet.
+            if (!plug || typeof plug.label !== "function") {
+                return "";
+            }
+            return _.sprintf(gettext("%(plug)s is currently %(state)s."), {
+                plug: plug.label() + " (" + plug.ip() + ")",
+                state: self.arrSmartplugsStates.get(plug.ip() + "_" + plug.idx())()
+            });
+        };
+
         self.toggleShutdownTitle = ko.pureComputed(function () {
             return self.automaticShutdownEnabled()
-                ? "Disable Automatic Power Off"
-                : "Enable Automatic Power Off";
+                ? gettext("Disable Automatic Power Off")
+                : gettext("Enable Automatic Power Off");
         });
 
         /**
@@ -186,7 +203,7 @@ $(function () {
                 confirm: true,
                 buttons: [
                     {
-                        text: "Cancel Power Off",
+                        text: gettext("Cancel Power Off"),
                         addClass: "btn-block btn-danger",
                         promptTrigger: true,
                         click: function (notice, value) {
@@ -350,8 +367,19 @@ $(function () {
             })
                 .done(function (data) {
                     //update plotly graph here.
-                    var energy_labels = [0, 0, "Current", "Power", "Total"];
-                    var sensor_labels = [0, 0, "Temperature", "Humidity"];
+                    var energy_labels = [
+                        0,
+                        0,
+                        gettext("Current"),
+                        gettext("Power"),
+                        gettext("Total")
+                    ];
+                    var sensor_labels = [
+                        0,
+                        0,
+                        gettext("Temperature"),
+                        gettext("Humidity")
+                    ];
                     var traces = [];
 
                     var inherited_bg_color = self.getInheritedBackgroundColor(
@@ -404,7 +432,7 @@ $(function () {
                         },
                         yaxis: {
                             automargin: true,
-                            title: {text: "No Data"},
+                            title: {text: gettext("No Data")},
                             hoverformat: ".3f",
                             anchor: "x",
                             tickangle: -45,
@@ -440,7 +468,7 @@ $(function () {
 
                     if (data.sensor_data.length > 0 && data.energy_data.length == 0) {
                         // sensor data only
-                        layout.yaxis.title.text = "Temperature";
+                        layout.yaxis.title.text = gettext("Temperature");
                         layout["xaxis2"] = {
                             automargin: true,
                             anchor: "y2",
@@ -452,7 +480,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: "Humidity"},
+                            title: {text: gettext("Humidity")},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -468,7 +496,7 @@ $(function () {
                         data.energy_data.length > 0
                     ) {
                         // power data only
-                        layout.yaxis.title.text = "Total";
+                        layout.yaxis.title.text = gettext("Total");
                         layout["xaxis2"] = {
                             anchor: "y2",
                             mirror: true,
@@ -479,7 +507,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: "Current"},
+                            title: {text: gettext("Current")},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -500,7 +528,7 @@ $(function () {
                         };
                         layout["yaxis3"] = {
                             automargin: true,
-                            title: {text: "Power"},
+                            title: {text: gettext("Power")},
                             hoverformat: ".3f",
                             anchor: "x3",
                             tickangle: -45,
@@ -522,7 +550,7 @@ $(function () {
                         };
                         layout["yaxis4"] = {
                             automargin: true,
-                            title: {text: "Cost"},
+                            title: {text: gettext("Cost")},
                             hoverformat: ".3f",
                             anchor: "x4",
                             tickangle: -45,
@@ -538,7 +566,7 @@ $(function () {
                         data.energy_data.length > 0
                     ) {
                         // sensor and power data
-                        layout.yaxis.title.text = "Total";
+                        layout.yaxis.title.text = gettext("Total");
                         layout["xaxis2"] = {
                             anchor: "y2",
                             mirror: true,
@@ -549,7 +577,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: "Current"},
+                            title: {text: gettext("Current")},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -570,7 +598,7 @@ $(function () {
                         };
                         layout["yaxis3"] = {
                             automargin: true,
-                            title: {text: "Power"},
+                            title: {text: gettext("Power")},
                             hoverformat: ".3f",
                             anchor: "x3",
                             tickangle: -45,
@@ -592,7 +620,7 @@ $(function () {
                         };
                         layout["yaxis4"] = {
                             automargin: true,
-                            title: {text: "Cost"},
+                            title: {text: gettext("Cost")},
                             hoverformat: ".3f",
                             anchor: "x4",
                             tickangle: -45,
@@ -613,7 +641,7 @@ $(function () {
                         };
                         layout["yaxis5"] = {
                             automargin: true,
-                            title: {text: "Temperature"},
+                            title: {text: gettext("Temperature")},
                             hoverformat: ".3f",
                             anchor: "x5",
                             tickangle: -45,
@@ -635,7 +663,7 @@ $(function () {
                         };
                         layout["yaxis6"] = {
                             automargin: true,
-                            title: {text: "Humidity"},
+                            title: {text: gettext("Humidity")},
                             hoverformat: ".3f",
                             anchor: "x6",
                             tickangle: -45,
@@ -650,7 +678,7 @@ $(function () {
                         // no data
                         layout["annotations"] = [
                             {
-                                text: "No Data",
+                                text: gettext("No Data"),
                                 xref: "x domain",
                                 yref: "y domain",
                                 x: 0.5,
@@ -673,7 +701,9 @@ $(function () {
                                 x: [],
                                 y: [],
                                 mode: "lines",
-                                name: data.energy_data[i][0] + " Cost",
+                                name: _.sprintf(gettext("%(plug)s Cost"), {
+                                    plug: data.energy_data[i][0]
+                                }),
                                 xaxis: "x4",
                                 yaxis: "y4"
                             };
@@ -864,19 +894,21 @@ $(function () {
             }
 
             if (data.hasOwnProperty("thermal_runaway")) {
-                let message = "Thermal runaway was triggered ";
+                let message;
                 switch (data.type) {
                     case "connection":
-                        message += "previously.";
+                        message = gettext("Thermal runaway was triggered previously.");
                         break;
                     case "bed":
-                        message += "from the bed.";
+                        message = gettext("Thermal runaway was triggered from the bed.");
                         break;
                     case "extruder":
-                        message += "from the extruder.";
+                        message = gettext(
+                            "Thermal runaway was triggered from the extruder."
+                        );
                         break;
                     default:
-                        message = "Unknown thermal_runaway type.";
+                        message = gettext("Unknown thermal runaway type.");
                 }
 
                 if (self.thermal_runaway_notice !== undefined) {
@@ -884,7 +916,7 @@ $(function () {
                     self.thermal_runaway_notice.open();
                 } else {
                     self.thermal_runaway_notice = new PNotify({
-                        title: "Tasmota Error",
+                        title: gettext("Tasmota Error"),
                         type: "error",
                         text: message,
                         hide: false
@@ -920,25 +952,23 @@ $(function () {
                                 : progress_percent > 75
                                   ? "progress-success"
                                   : "progress-warning";
+                        var countdown = _.sprintf(
+                            gettext("Powering off in %(seconds)s s"),
+                            {
+                                seconds: data.timeout_value
+                            }
+                        );
                         self.timeoutPopupOptions.text =
                             '<div class="progress progress-tasmota ' +
                             progress_class +
                             '"><div class="bar">' +
-                            gettext("Powering Off in ") +
-                            " " +
-                            data.timeout_value +
-                            " " +
-                            gettext("secs") +
+                            countdown +
                             '</div><div class="progress-text" style="clip-path: inset(0 0 0 ' +
                             progress_percent +
                             "%);-webkit-clip-path: inset(0 0 0 " +
                             progress_percent +
                             '%);">' +
-                            gettext("Powering Off in ") +
-                            " " +
-                            data.timeout_value +
-                            " " +
-                            gettext("secs") +
+                            countdown +
                             "</div></div>";
                         if (typeof self.timeoutPopup != "undefined") {
                             self.timeoutPopup.update(self.timeoutPopupOptions);
@@ -1032,13 +1062,13 @@ $(function () {
                 }
                 if (["on", "off"].indexOf(data.currentState) === -1) {
                     new PNotify({
-                        title: "Tasmota Error",
-                        text:
-                            "Status " +
-                            plug.currentState() +
-                            " for " +
-                            plug.ip() +
-                            ". Double check IP Address\\Hostname in Tasmota Settings.",
+                        title: gettext("Tasmota Error"),
+                        text: _.sprintf(
+                            gettext(
+                                "Status %(state)s for %(ip)s. Double check the IP address or hostname in the Tasmota settings."
+                            ),
+                            {state: plug.currentState(), ip: plug.ip()}
+                        ),
                         type: "error",
                         hide: true
                     });
@@ -1185,7 +1215,9 @@ $(function () {
             }).done(function (response) {
                 if (response["SetOption26"] == "OFF" && data.idx() !== "") {
                     var test = confirm(
-                        "SetOption26 needs to be updated to ON for proper operation. Would you like to set that option now?"
+                        gettext(
+                            "SetOption26 needs to be updated to ON for proper operation. Would you like to set that option now?"
+                        )
                     );
                     if (test) {
                         $.ajax({
@@ -1201,13 +1233,19 @@ $(function () {
                             contentType: "application/json; charset=UTF-8"
                         }).done(function (response) {
                             if (response["SetOption26"] == "ON") {
-                                alert("SetOption26 updated to ON for proper operation.");
+                                alert(
+                                    gettext(
+                                        "SetOption26 updated to ON for proper operation."
+                                    )
+                                );
                                 self.checkStatuses();
                             }
                         });
                     }
                 } else {
-                    alert("Tasmota device responded and is configured properly.");
+                    alert(
+                        gettext("Tasmota device responded and is configured properly.")
+                    );
                 }
             });
         };
