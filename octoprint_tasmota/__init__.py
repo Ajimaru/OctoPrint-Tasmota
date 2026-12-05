@@ -284,7 +284,15 @@ class tasmotaPlugin(
         return 12
 
     def on_settings_migrate(self, target, current=None):
-        if current is None or current < 6:
+        if current is None:
+            # No stored version: a fresh install, or one whose earlier migration failed
+            # before OctoPrint wrote the version. Plugs that already carry the newest
+            # field were saved by this version and are kept.
+            plugs = self._settings.get(["arrSmartplugs"]) or []
+            if all("is_sensor_only" in plug for plug in plugs):
+                return
+            current = 0
+        if current < 6:
             # Reset plug settings to defaults.
             self._logger.debug("Resetting arrSmartplugs for tasmota settings.")
             self._settings.set(
