@@ -1,4 +1,4 @@
-<h4>Tasmota Settings</h4>
+<h4>{{ _("Tasmota Settings") }}</h4>
 <table class="table table-condensed">
     <thead>
         <tr>
@@ -21,31 +21,31 @@
             <td style="text-align:center">
                 <i class="icon"
                    data-bind="css: {'icon-check': automaticShutdownEnabled(),'icon-check-empty': !automaticShutdownEnabled()}"
-                   title="Automatic Power Off" />
+                   title="{{ _('Automatic Power Off') }}" />
                 <i class="icon"
                    data-bind="css: {'icon-check': displayWarning(),'icon-check-empty': !displayWarning()}"
-                   title="Warning Prompt" />
+                   title="{{ _('Warning Prompt') }}" />
                 <i class="icon"
                    data-bind="css: {'icon-check': warnPrinting(),'icon-check-empty': !warnPrinting()}"
-                   title="Warn While Printing" />
+                   title="{{ _('Warn While Printing') }}" />
                 <i class="icon"
                    data-bind="css: {'icon-check': thermal_runaway(),'icon-check-empty': !thermal_runaway()}"
-                   title="Thermal Runaway" />
+                   title="{{ _('Thermal Runaway') }}" />
                 <i class="icon"
                    data-bind="css: {'icon-check': autoConnect(),'icon-check-empty': !autoConnect()}"
-                   title="Auto Connect" />
+                   title="{{ _('Auto Connect') }}" />
                 <i class="icon"
                    data-bind="css: {'icon-check': autoDisconnect(),'icon-check-empty': !autoDisconnect()}"
-                   title="Auto Disconnect" />
+                   title="{{ _('Auto Disconnect') }}" />
                 <i class="icon"
                    data-bind="css: {'icon-check': gcodeEnabled(),'icon-check-empty': !gcodeEnabled()}"
-                   title="GCODE Trigger" />
+                   title="{{ _('GCODE Trigger') }}" />
                 <i class="icon"
                    data-bind="css: {'icon-check': sysCmdOn(),'icon-check-empty': !sysCmdOn()}"
-                   title="Run System Command On" />
+                   title="{{ _('Run System Command On') }}" />
                 <i class="icon"
                    data-bind="css: {'icon-check': sysCmdOff(),'icon-check-empty': !sysCmdOff()}"
-                   title="Run System Command Off" />
+                   title="{{ _('Run System Command Off') }}" />
             </td>
             <td style="text-align:center">
                 <div class="btn-group">
@@ -268,7 +268,7 @@
                 <div class="controls">
                     <label class="checkbox">
                         <input type="checkbox"
-                               title="{{ _('Automatically power off all relays with the option Off on Idle enabled after configured idle timeout, target tempoerature is reached, and timelapse is completed.') }}"
+                               title="{{ _('Automatically power off all relays with the option Off on Idle enabled after configured idle timeout, target temperature is reached, and timelapse is completed.') }}"
                                data-toggle="tooltip"
                                data-bind="checked: settings.settings.plugins.tasmota.powerOffWhenIdle, tooltip: {}" />
                         {{ _("Power Off on Idle") }}
@@ -382,7 +382,7 @@
      class="modal large hide fade">
     <div class="modal-header">
         <a href="#" class="close" data-dismiss="modal" aria-hidden="true">×</a>
-        <h3>Tasmota Editor</h3>
+        <h3>{{ _("Tasmota Editor") }}</h3>
     </div>
     <div class="modal-body">
         <div class="table table-condensed">
@@ -458,7 +458,7 @@
                         <label class="control-label">&nbsp;&nbsp;</label>
                     </div>
                     <button class="btn"
-                            data-bind="click: $root.checkSetOption26, enable: ip().length > 0">Verify</button>
+                            data-bind="click: $root.checkSetOption26, enable: ip().length > 0">{{ _("Verify") }}</button>
                 </div>
             </div>
             <div class="row-fluid">
@@ -523,7 +523,7 @@
                     <div class="controls"
                          data-toggle="tooltip"
                          data-bind="tooltip: {container: '#TasmotaEditor'}"
-                         title="{{ _('Fontawesom icon class name for navbar button.') }}">
+                         title="{{ _('Font Awesome icon class name for the navbar button.') }}">
                         <label class="control-label">{{ _("Icon Class") }}</label><input type="text"
                                                                                          class="input-block-level"
                                                                                          data-bind="value: icon, iconpicker: icon,iconpickerOptions: {hideOnSelect: true, collision: true}" />
@@ -540,7 +540,7 @@
                         <label class="checkbox">
                             <input type="checkbox"
                                    data-bind="checked: event_on_upload, enable: $root.settings.settings.plugins.tasmota.event_on_upload_monitoring()" />
-                            On with Upload
+                            {{ _("On with Upload") }}
                         </label>
                     </div>
                 </div>
@@ -552,7 +552,7 @@
                         <label class="checkbox">
                             <input type="checkbox"
                                    data-bind="checked: event_on_connecting, enable: $root.settings.settings.plugins.tasmota.event_on_connecting_monitoring()" />
-                            On with Connect
+                            {{ _("On with Connect") }}
                         </label>
                     </div>
                 </div>
@@ -564,7 +564,7 @@
                         <label class="checkbox">
                             <input type="checkbox"
                                    data-bind="checked: automaticShutdownEnabled, enable: $root.settings.settings.plugins.tasmota.powerOffWhenIdle()" />
-                            Off on Idle
+                            {{ _("Off on Idle") }}
                         </label>
                     </div>
                 </div>
@@ -575,7 +575,7 @@
                          title="{{ _('Power off if temperature exceeds configured max temperatures.') }}">
                         <label class="checkbox">
                             <input type="checkbox" data-bind="checked: thermal_runaway" />
-                            Thermal Runaway
+                            {{ _("Thermal Runaway") }}
                         </label>
                     </div>
                 </div>
@@ -613,13 +613,13 @@
                              title="{{ _('Automatically connect to your printer after configured delay from power on.') }}">
                             <label class="checkbox">
                                 <input type="checkbox" data-bind="checked: autoConnect" />
-                                Auto Connect
+                                {{ _("Auto Connect") }}
                             </label>
                             <input type="text"
                                    data-bind="value: autoConnectDelay,visible: autoConnect"
                                    class="input input-mini" />
                             <span class="add-on"
-                                  data-bind="visible: autoConnect">secs</span>
+                                  data-bind="visible: autoConnect">{{ _("secs") }}</span>
                         </div>
                     </div>
                     <div class="span2">
@@ -630,13 +630,13 @@
                             <label class="checkbox">
                                 <input type="checkbox"
                                        data-bind="checked: autoDisconnect" />
-                                Auto Disconnect
+                                {{ _("Auto Disconnect") }}
                             </label>
                             <input type="text"
                                    data-bind="value: autoDisconnectDelay,visible: autoDisconnect"
                                    class="input input-mini" />
                             <span class="add-on"
-                                  data-bind="visible: autoDisconnect">secs</span>
+                                  data-bind="visible: autoDisconnect">{{ _("secs") }}</span>
                         </div>
                     </div>
                     <div class="span2"></div>
@@ -648,7 +648,7 @@
                             <label class="checkbox">
                                 <input type="checkbox"
                                        data-bind="checked: displayWarning" />
-                                Warning Prompt
+                                {{ _("Warning Prompt") }}
                             </label>
                         </div>
                     </div>
@@ -660,7 +660,7 @@
                             <label class="checkbox">
                                 <input type="checkbox"
                                        data-bind="checked: warnPrinting" />
-                                Warn While Printing
+                                {{ _("Warn While Printing") }}
                             </label>
                         </div>
                     </div>
@@ -674,7 +674,7 @@
                              title="{{ _('Use tasmota\'s built in countdown functionality to offload the power operations. Helpful for safe shutdown of pi.') }}">
                             <label class="checkbox">
                                 <input type="checkbox" data-bind="checked: use_backlog" />
-                                Use Countdown Timers
+                                {{ _("Use Countdown Timers") }}
                             </label>
                         </div>
                         <div class="row-fluid" data-bind="visible: use_backlog">
@@ -688,7 +688,7 @@
                                            min="0"
                                            data-bind="value: backlog_on_delay"
                                            class="input input-mini" />
-                                    <span class="add-on">secs</span>
+                                    <span class="add-on">{{ _("secs") }}</span>
                                 </div>
                             </div>
                             <div class="span6">
@@ -701,7 +701,7 @@
                                            min="0"
                                            data-bind="value: backlog_off_delay"
                                            class="input input-small" />
-                                    <span class="add-on">secs</span>
+                                    <span class="add-on">{{ _("secs") }}</span>
                                 </div>
                             </div>
                         </div>
@@ -712,11 +712,11 @@
                              data-bind="tooltip: {container: '#TasmotaEditor'}"
                              title="{{ _('When checked this will enable the processing of M80 and M81 commands from gcode to power on/off device.') }}">
                             <label class="checkbox">
-                                <input type="checkbox" data-bind="checked: gcodeEnabled" />GCODE On <span class="label"
-                                                                                                          title="Click to copy this gcode command to power on relay to the clipboard."
-                                                                                                          data-bind="text: $root.gcodeOnString($data),visible: gcodeEnabled,click: function(data, evt) {copyToClipboard($(evt.currentTarget).text())}"></span> / Off <span class="label"
-                                                                                                                                                                                                                                                                           title="Click to copy this gcode command to power off relay."
-                                                                                                                                                                                                                                                                           data-bind="text: $root.gcodeOffString($data),visible: gcodeEnabled,click: function(data, evt) {copyToClipboard($(evt.currentTarget).text())}"></span> Trigger
+                                <input type="checkbox" data-bind="checked: gcodeEnabled" />{{ _("GCODE On") }} <span class="label"
+                                                                                                                     title="{{ _('Click to copy this G-code command for powering on the relay to the clipboard.') }}"
+                                                                                                                     data-bind="text: $root.gcodeOnString($data),visible: gcodeEnabled,click: function(data, evt) {copyToClipboard($(evt.currentTarget).text())}"></span> / {{ _("Off") }} <span class="label"
+                                                                                                                                                                                                                                                                                                 title="{{ _('Click to copy this G-code command for powering off the relay to the clipboard.') }}"
+                                                                                                                                                                                                                                                                                                 data-bind="text: $root.gcodeOffString($data),visible: gcodeEnabled,click: function(data, evt) {copyToClipboard($(evt.currentTarget).text())}"></span> {{ _("Trigger") }}
                             </label>
                         </div>
                         <div class="row-fluid" data-bind="visible: gcodeEnabled">
@@ -729,7 +729,7 @@
                                     <input type="number"
                                            data-bind="value: gcodeOnDelay"
                                            class="input input-mini" />
-                                    <span class="add-on">secs</span>
+                                    <span class="add-on">{{ _("secs") }}</span>
                                 </div>
                             </div>
                             <div class="span6">
@@ -741,7 +741,7 @@
                                     <input type="number"
                                            data-bind="value: gcodeOffDelay"
                                            class="input input-mini" />
-                                    <span class="add-on">secs</span>
+                                    <span class="add-on">{{ _("secs") }}</span>
                                 </div>
                             </div>
                         </div>
@@ -755,7 +755,7 @@
                              title="{{ _('When checked will run the system command configured in setting below after sending on command to device.') }}">
                             <label class="checkbox">
                                 <input type="checkbox" data-bind="checked: sysCmdOn" />
-                                Run System Command After On
+                                {{ _("Run System Command After On") }}
                             </label>
                         </div>
                         <div class="row-fluid controls" data-bind="visible: sysCmdOn">
@@ -779,7 +779,7 @@
                                     <input type="number"
                                            data-bind="value: sysCmdOnDelay"
                                            class="input input-mini" />
-                                    <span class="add-on">secs</span>
+                                    <span class="add-on">{{ _("secs") }}</span>
                                 </div>
                             </div>
                         </div>
@@ -791,7 +791,7 @@
                              title="{{ _('When checked will run the system command configured in setting below before sending off command to device.') }}">
                             <label class="checkbox">
                                 <input type="checkbox" data-bind="checked: sysCmdOff" />
-                                Run System Command Before Off
+                                {{ _("Run System Command Before Off") }}
                             </label>
                         </div>
                         <div class="row-fluid controls" data-bind="visible: sysCmdOff">
@@ -799,7 +799,7 @@
                                 <div class="controls"
                                      data-toggle="tooltip"
                                      data-bind="tooltip: {container: '#TasmotaEditor'}"
-                                     title="{{ _('System command to run before the on command is sent to device.') }}">
+                                     title="{{ _('System command to run before the off command is sent to device.') }}">
                                     <label class="control-label">{{ _("System Command to Run") }}</label>
                                     <input type="text"
                                            data-bind="value: sysRunCmdOff,visible: sysCmdOff"
@@ -815,7 +815,7 @@
                                     <input type="number"
                                            data-bind="value: sysCmdOffDelay"
                                            class="input input-mini" />
-                                    <span class="add-on">secs</span>
+                                    <span class="add-on">{{ _("secs") }}</span>
                                 </div>
                             </div>
                         </div>

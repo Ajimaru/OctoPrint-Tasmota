@@ -18,3 +18,4 @@
 
 - [ ] Automatic power-off (idle timeout, thermal runaway) still triggers as before
 - [ ] Energy database (`energy_data.db`) stays readable for existing installs
+- [ ] New UI strings translated (de)

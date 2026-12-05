@@ -8,6 +8,8 @@ It can switch them automatically around prints, records the energy use of device
 monitoring and reads attached sensors. Settings are described on the
 [Configuration](Configuration.md) page.
 
+The interface follows OctoPrint's language setting; English and German are included.
+
 ## Navbar buttons
 
 <img src="../assets/img/navbar.png" width="325" alt="Navbar with one icon per Tasmota device">
