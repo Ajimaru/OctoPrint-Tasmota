@@ -44,6 +44,8 @@ small SQLite databases in the plugin's data folder.
 The **Tasmota** tab plots total energy, current, power and cost (total kWh × **Cost per
 kWh**) for devices with power monitoring, plus temperature and humidity of attached sensors.
 Pick the time range with **Start** and **End** and click **Update**; the legend can be toggled.
+A value a sensor does not report (a temperature-only sensor has no humidity) gets no curve,
+and a single missing reading leaves a gap in its curve.
 
 ## Automatic switching
 

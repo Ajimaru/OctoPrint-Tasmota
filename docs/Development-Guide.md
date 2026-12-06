@@ -16,7 +16,8 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-The plugin has no automated tests yet. CI runs the hooks, builds the wheel and loads it on
+Unit tests live in `tests/` and run with `python -m pytest tests` (needs `pytest` in the
+venv). CI does not run them yet; it runs the hooks, builds the wheel and loads it on
 OctoPrint 1.x and 2.x.
 
 ## Project layout
@@ -29,6 +30,7 @@ OctoPrint 1.x and 2.x.
 | `octoprint_tasmota/static/vendor/`         | Bundled third-party JS, CSS and fonts (Plotly, icon picker).                   |
 | `octoprint_tasmota/templates/`             | Navbar, sidebar, tab and settings templates.                                   |
 | `translations/`                            | Babel catalogs (see `translations/README.txt`).                                |
+| `tests/`                                   | Unit tests (pytest), so far for the energy/sensor data query.                  |
 
 ## Architecture
 
@@ -76,7 +78,9 @@ SimpleAPI under `/api/plugin/tasmota`. Commands need the **Control Devices** per
 
 `GET /api/plugin/tasmota?checkStatus=true&ip=…&idx=…` reads a device's state;
 `GET /api/plugin/tasmota?getEnergyData=true&start_date=…&end_date=…` returns the energy and
-sensor data for the graph.
+sensor data for the graph: one row per device, `"ip:idx"` followed by comma-joined timestamps
+and values. A missing reading is an empty entry, so every value list stays as long as the
+timestamps (`query_series()` in `__init__.py`).
 
 ## Translations
 

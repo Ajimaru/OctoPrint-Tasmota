@@ -77,6 +77,25 @@ except ImportError:
                 self.on_reset()
 
 
+def query_series(db_path, table, columns, start_date, end_date):
+    """Return one row per plug: "ip:idx", then comma-joined timestamps and values.
+
+    A missing reading becomes an empty entry instead of being dropped, so every
+    value list stays aligned with the timestamps.
+    """
+    values = ", ".join(f"group_concat(ifnull({c}, '')) AS {c}" for c in columns)
+    query = (
+        f"SELECT ip || ':' || idx AS ip, group_concat(timestamp) AS timestamp, {values} "
+        f"FROM (SELECT * FROM {table} WHERE timestamp BETWEEN ? AND ? ORDER BY timestamp) "
+        "GROUP BY ip, idx"
+    )
+    db = sqlite3.connect(db_path)
+    try:
+        return db.execute(query, [start_date, end_date]).fetchall()
+    finally:
+        db.close()
+
+
 class tasmotaPlugin(
     octoprint.plugin.SettingsPlugin,
     octoprint.plugin.AssetPlugin,
@@ -1042,23 +1061,20 @@ class tasmotaPlugin(
                 "end_date", datetime.now().date() + timedelta(days=1)
             )
 
-            energy_db = sqlite3.connect(self.energy_db_path)
-            energy_cursor = energy_db.cursor()
-            energy_cursor.execute(
-                """SELECT ip || ':' || idx AS ip, group_concat(timestamp) as timestamp, group_concat(current) as current, group_concat(power) as power, group_concat(total) as total FROM energy_data WHERE timestamp BETWEEN ? AND ? GROUP BY ip, idx""",
-                [start_date, end_date],
+            response["energy_data"] = query_series(
+                self.energy_db_path,
+                "energy_data",
+                ["current", "power", "total"],
+                start_date,
+                end_date,
             )
-            response["energy_data"] = energy_cursor.fetchall()
-            energy_db.close()
-
-            sensor_db = sqlite3.connect(self.sensor_db_path)
-            sensor_cursor = sensor_db.cursor()
-            sensor_cursor.execute(
-                """SELECT ip || ':' || idx AS ip, group_concat(timestamp) as timestamp, group_concat(temperature) as temperature, group_concat(humidity) as humidity FROM sensor_data WHERE timestamp BETWEEN ? AND ? GROUP BY ip, idx""",
-                [start_date, end_date],
+            response["sensor_data"] = query_series(
+                self.sensor_db_path,
+                "sensor_data",
+                ["temperature", "humidity"],
+                start_date,
+                end_date,
             )
-            response["sensor_data"] = sensor_cursor.fetchall()
-            sensor_db.close()
 
             return flask.jsonify(response)
 
