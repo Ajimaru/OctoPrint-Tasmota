@@ -352,6 +352,23 @@ $(function () {
             return self.getInheritedBackgroundColor(el.parentElement);
         };
 
+        /**
+         * Split a comma-joined series from the API into plot values.
+         * @param {?string} csv - Values joined by commas; empty entries are missing readings.
+         * @returns {?Array} The values with missing readings as null (a gap in the plot),
+         *     or null when the whole series is missing.
+         */
+        self.splitSeries = function (csv) {
+            if (csv === null || csv === undefined) {
+                return null;
+            }
+            return String(csv)
+                .split(",")
+                .map(function (value) {
+                    return value === "" ? null : value;
+                });
+        };
+
         /** Load energy and sensor data for the selected time range and draw the Plotly graph. */
         self.plotEnergyData = function () {
             if (!self.show_ui_elements()) {
@@ -365,6 +382,10 @@ $(function () {
                     end_date: self.graph_end_date().replace("T", " ")
                 }
             })
+                // Registered first: a throwing .done would skip later callbacks.
+                .always(function () {
+                    self.processing_api_request(false);
+                })
                 .done(function (data) {
                     //update plotly graph here.
                     var energy_labels = [
@@ -709,8 +730,11 @@ $(function () {
                             };
                             trace["name"] =
                                 data.energy_data[i][0] + " " + energy_labels[j];
-                            trace["x"] = data.energy_data[i][1].split(",");
-                            trace["y"] = data.energy_data[i][j].split(",");
+                            trace["x"] = self.splitSeries(data.energy_data[i][1]);
+                            trace["y"] = self.splitSeries(data.energy_data[i][j]);
+                            if (trace["x"] === null || trace["y"] === null) {
+                                continue;
+                            }
                             switch (j) {
                                 case 2: // current
                                     trace["xaxis"] = "x2";
@@ -723,14 +747,15 @@ $(function () {
                                 case 4: // total
                                     trace["xaxis"] = "x";
                                     trace["yaxis"] = "y";
-                                    trace_cost["x"] = data.energy_data[i][1].split(",");
-                                    var trace_cost_y = data.energy_data[i][j].split(",");
-                                    for (var k = 0; k < trace_cost_y.length; k++) {
+                                    trace_cost["x"] = trace["x"];
+                                    for (var k = 0; k < trace["y"].length; k++) {
                                         trace_cost["y"].push(
-                                            parseFloat(trace_cost_y[k]) *
-                                                parseFloat(
-                                                    self.settings.settings.plugins.tasmota.cost_rate()
-                                                )
+                                            trace["y"][k] === null
+                                                ? null
+                                                : parseFloat(trace["y"][k]) *
+                                                      parseFloat(
+                                                          self.settings.settings.plugins.tasmota.cost_rate()
+                                                      )
                                         );
                                     }
                                     traces.push(trace_cost);
@@ -750,8 +775,18 @@ $(function () {
                             var trace = {mode: "lines"};
                             trace["name"] =
                                 data.sensor_data[i][0] + " " + sensor_labels[j];
-                            trace["x"] = data.sensor_data[i][1].split(",");
-                            trace["y"] = data.sensor_data[i][j].split(",");
+                            trace["x"] = self.splitSeries(data.sensor_data[i][1]);
+                            trace["y"] = self.splitSeries(data.sensor_data[i][j]);
+                            // A reading the sensor never reports gets no trace.
+                            if (
+                                trace["x"] === null ||
+                                trace["y"] === null ||
+                                trace["y"].every(function (value) {
+                                    return value === null;
+                                })
+                            ) {
+                                continue;
+                            }
 
                             switch (j) {
                                 case 2:
@@ -778,10 +813,6 @@ $(function () {
                     }
 
                     Plotly.react("tasmota_graph", traces, layout, options);
-                    self.processing_api_request(false);
-                })
-                .fail(function () {
-                    self.processing_api_request(false);
                 });
         };
 
