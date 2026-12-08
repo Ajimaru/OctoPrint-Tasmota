@@ -267,8 +267,8 @@ class tasmotaPlugin(
 
     def on_settings_save(self, data):
         old_debug_logging = self._settings.get_boolean(["debug_logging"])
-        old_polling_value = self._settings.get_boolean(["pollingEnabled"])
-        old_polling_timer = self._settings.get(["pollingInterval"])
+        old_polling_value = self._settings.get_boolean(["polling_enabled"])
+        old_polling_timer = self._settings.get(["polling_interval"])
         old_powerOffWhenIdle = self._settings.get_boolean(["powerOffWhenIdle"])
 
         octoprint.plugin.SettingsPlugin.on_settings_save(self, data)
@@ -303,8 +303,8 @@ class tasmotaPlugin(
             self._stop_idle_timer()
 
         new_debug_logging = self._settings.get_boolean(["debug_logging"])
-        new_polling_value = self._settings.get_boolean(["pollingEnabled"])
-        new_polling_timer = self._settings.get(["pollingInterval"])
+        new_polling_value = self._settings.get_boolean(["polling_enabled"])
+        new_polling_timer = self._settings.get(["polling_interval"])
 
         if old_debug_logging != new_debug_logging:
             if new_debug_logging:
@@ -313,14 +313,16 @@ class tasmotaPlugin(
                 self._tasmota_logger.setLevel(logging.INFO)
 
         if (
-            new_polling_value and not old_polling_value
-        ) or old_polling_timer != new_polling_timer:
+            new_polling_value != old_polling_value
+            or old_polling_timer != new_polling_timer
+        ):
             if self.poll_status:
                 self.poll_status.cancel()
+                self.poll_status = None
 
-            if new_polling_value:
+            if new_polling_value and self._settings.get_float(["polling_interval"]) > 0:
                 self.poll_status = RepeatedTimer(
-                    self._settings.get_float(["pollingInterval"]) * 60,
+                    self._settings.get_float(["polling_interval"]) * 60,
                     self.check_statuses,
                 )
                 self.poll_status.start()
