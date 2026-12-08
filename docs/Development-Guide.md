@@ -61,7 +61,10 @@ Hooks the plugin registers:
 | `octoprint.access.permissions`                | Adds the Control Devices and View UI Elements permissions. |
 
 Events drive the automation: `Connecting`, `Connected`, `Disconnected`, `Error`, `Upload`,
-`PrintStarted`, `PrintDone`, `PrintCancelled` and the timelapse rendering events.
+`PrintStarted`, `PrintDone`, `PrintCancelled`, `Shutdown` and the timelapse rendering events.
+Besides polling, the plugin runs a keepalive timer when enabled; both stop on shutdown. The
+energy and sensor databases get a `timestamp` index at startup and are pruned by the optional
+retention period.
 
 ## API
 
@@ -71,7 +74,7 @@ SimpleAPI under `/api/plugin/tasmota`. Commands need the **Control Devices** per
 
 | Command                    | Fields                        | Description                                        |
 | -------------------------- | ----------------------------- | -------------------------------------------------- |
-| `turnOn` / `turnOff`       | `ip`, `idx`                   | Switch a configured device.                        |
+| `turnOn` / `turnOff`       | `ip`, `idx`                   | Switch a configured device. `turnOff` returns 403 for devices with **Disable Manual Off**. |
 | `setDimmer`                | `ip`, `idx`, `value`          | Set the brightness (0–100) of a device marked as dimmable; 0 powers it off. Returns the device status. |
 | `checkSetOption26` / `setSetOption26` | `ip`, `username`, `password` | Read or set Tasmota's `SetOption26`.      |
 | `enableAutomaticShutdown` / `disableAutomaticShutdown` | — | Switch power off on idle.                  |
