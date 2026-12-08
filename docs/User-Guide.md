@@ -86,4 +86,7 @@ the device has been checked recently, and pick a time range that contains data.
 
 ### More information
 
-Enable **debug logging** and look at `plugin_tasmota_debug.log`.
+Enable **debug logging** and look at `plugin_tasmota_debug.log`. Failed device requests are
+always logged with the device and the error type; the full traceback is only written with debug
+logging on. Device passwords never appear in the log: they are replaced by one `*` per
+character, so you can still check that the expected password length was sent.

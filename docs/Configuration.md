@@ -37,7 +37,7 @@ in the **Tasmota Editor**.
 | Polling Interval          | Minutes between two status checks.                                                               |
 | Cost per kWh              | Multiplied with the total kWh for the cost graph; leave 0 without an energy-monitoring device.   |
 | Request Timeout           | Seconds to wait for a device before it counts as offline.                                        |
-| Enable debug logging      | Write details to `plugin_tasmota_debug.log`.                                                     |
+| Enable debug logging      | Write details and error tracebacks to `plugin_tasmota_debug.log`; passwords are masked.         |
 
 ### Power off on idle
 
