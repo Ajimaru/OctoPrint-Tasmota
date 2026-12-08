@@ -244,6 +244,62 @@
             </div>
         </div>
         <div class="row-fluid">
+            <div class="control-group">
+                <div class="controls">
+                    <label class="checkbox">
+                        <input type="checkbox"
+                               title="{{ _('Periodically send a command to the selected devices, so a watchdog rule on the device can cut power when OctoPrint stops checking in.') }}"
+                               data-toggle="tooltip"
+                               data-bind="checked: settings.settings.plugins.tasmota.keepalive_enabled, tooltip: {}" />
+                        {{ _("Enable keepalive.") }}
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid"
+             data-bind="visible: settings.settings.plugins.tasmota.keepalive_enabled()">
+            <div class="control-group span6">
+                <label class="control-label">{{ _("Keepalive Interval") }}</label>
+                <div class="controls">
+                    <div class="input-append"
+                         data-toggle="tooltip"
+                         data-bind="tooltip: {}"
+                         title="{{ _('Time between keepalive commands. Must be shorter than the timeout of the rule on the device.') }}">
+                        <input type="number"
+                               min="0"
+                               step="0.5"
+                               class="input input-mini"
+                               data-bind="value: settings.settings.plugins.tasmota.keepalive_interval" />
+                        <span class="add-on">{{ _("mins") }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="control-group span6">
+                <label class="control-label">{{ _("Keepalive Command") }}</label>
+                <div class="controls">
+                    <input type="text"
+                           class="input-block-level"
+                           title="{{ _('Command sent to the device, for example Event KEEPALIVE=1') }}"
+                           data-toggle="tooltip"
+                           data-bind="value: settings.settings.plugins.tasmota.keepalive_command, tooltip: {}" />
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid"
+             data-bind="visible: settings.settings.plugins.tasmota.keepalive_enabled()">
+            <div class="control-group">
+                <div class="controls">
+                    <label class="checkbox">
+                        <input type="checkbox"
+                               title="{{ _('Only send keepalive commands while a print is running.') }}"
+                               data-toggle="tooltip"
+                               data-bind="checked: settings.settings.plugins.tasmota.keepalive_only_while_printing, tooltip: {}" />
+                        {{ _("Only while printing.") }}
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
             <div class="control-group span6">
                 <label class="control-label">{{ _("Cost per kWh") }}</label>
                 <div class="controls">
@@ -731,6 +787,19 @@
                             <label class="checkbox">
                                 <input type="checkbox" data-bind="checked: hide_off" />
                                 {{ _("Disable Manual Off") }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="span2">
+                        <div class="controls"
+                             data-toggle="tooltip"
+                             data-bind="tooltip: {container: '#TasmotaEditor'}"
+                             title="{{ _('Send the keepalive command configured in the plugin settings to this device.') }}">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: keepalive, enable: $root.settings.settings.plugins.tasmota.keepalive_enabled()"
+                                       disabled />
+                                {{ _("Send Keepalive") }}
                             </label>
                         </div>
                     </div>

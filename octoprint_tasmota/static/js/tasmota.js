@@ -877,6 +877,7 @@ $(function () {
                 event_on_shutdown: ko.observable(false),
                 hide_off: ko.observable(false),
                 confirm_off: ko.observable(false),
+                keepalive: ko.observable(false),
                 event_on_upload: ko.observable(false),
                 event_on_connecting: ko.observable(false),
                 is_led: ko.observable(false),

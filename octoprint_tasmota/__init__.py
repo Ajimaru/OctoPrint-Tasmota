@@ -139,6 +139,7 @@ class tasmotaPlugin(
         self._tasmota_logger = logging.getLogger("octoprint.plugins.tasmota.debug")
         self.thermal_runaway_triggered = False
         self.poll_status = None
+        self.keepalive_timer = None
         self.abortTimeout = 0
         self._timeout_value = None
         self._abort_timer = None
@@ -228,19 +229,21 @@ class tasmotaPlugin(
                 self.check_statuses,
             )
             self.poll_status.start()
+        self._restart_keepalive_timer()
 
     ##~~ ShutdownPlugin mixin
 
     def on_shutdown(self):
         # Stop our timers so they cannot fire while OctoPrint shuts down. Must not
         # block; the power off itself happens in the Shutdown event handler.
-        for timer in (self.poll_status,):
+        for timer in (self.poll_status, self.keepalive_timer):
             if timer is not None:
                 try:
                     timer.cancel()
                 except Exception:
                     pass
         self.poll_status = None
+        self.keepalive_timer = None
 
     ##~~ SettingsPlugin mixin
 
@@ -271,6 +274,11 @@ class tasmotaPlugin(
             "event_on_upload_monitoring_start_print": False,
             "cost_rate": 0,
             "request_timeout": 3,
+            # periodic command for a watchdog rule on the device
+            "keepalive_enabled": False,
+            "keepalive_interval": 1,
+            "keepalive_command": "Event KEEPALIVE=1",
+            "keepalive_only_while_printing": False,
         }
 
     def on_settings_load(self):
@@ -344,6 +352,8 @@ class tasmotaPlugin(
                     self.check_statuses,
                 )
                 self.poll_status.start()
+
+        self._restart_keepalive_timer()
 
     def get_settings_version(self):
         # 14 was used by unreleased test builds; 15 also migrates those.
@@ -422,6 +432,7 @@ class tasmotaPlugin(
                 plug.setdefault("event_on_shutdown", False)
                 plug.setdefault("hide_off", False)
                 plug.setdefault("confirm_off", False)
+                plug.setdefault("keepalive", False)
                 arrSmartplugs_new.append(plug)
             self._settings.set(["arrSmartplugs"], arrSmartplugs_new)
 
@@ -1669,6 +1680,58 @@ class tasmotaPlugin(
         if keys:
             return self.lookup(dic.get(key, {}), *keys)
         return dic.get(key)
+
+    ##~~ Keepalive
+
+    def _restart_keepalive_timer(self):
+        """
+        (Re)start the keepalive timer from the settings. It sends a command to
+        the selected devices, so a watchdog rule on the device can cut power when
+        OctoPrint stops checking in.
+        """
+        if self.keepalive_timer is not None:
+            self.keepalive_timer.cancel()
+            self.keepalive_timer = None
+        if not self._settings.get_boolean(["keepalive_enabled"]):
+            return
+        try:
+            interval = float(self._settings.get_float(["keepalive_interval"]))
+        except (TypeError, ValueError):
+            interval = 0
+        if interval <= 0:
+            self._tasmota_logger.warning(
+                "keepalive enabled but the interval is not positive, not starting"
+            )
+            return
+        self.keepalive_timer = RepeatedTimer(interval * 60, self._send_keepalive)
+        self.keepalive_timer.start()
+        self._tasmota_logger.debug("keepalive every %s minute(s)" % interval)
+
+    def _send_keepalive(self):
+        command = self._settings.get(["keepalive_command"])
+        if not command:
+            return
+        if (
+            self._settings.get_boolean(["keepalive_only_while_printing"])
+            and not self._printer.is_printing()
+        ):
+            return
+        for plug in self._settings.get(["arrSmartplugs"]):
+            if not plug.get("keepalive"):
+                continue
+            try:
+                requests.get(
+                    "http://{}/cm".format(plug["ip"]),
+                    params={
+                        "user": plug["username"],
+                        "password": plug["password"],
+                        "cmnd": command,
+                    },
+                    timeout=self._settings.get_int(["request_timeout"]),
+                )
+                self._tasmota_logger.debug("keepalive sent to %s" % plug["ip"])
+            except Exception as e:
+                self._log_connection_error(plug["ip"], e)
 
     def _power_off_for_event(self, event, plug_flag):
         """
