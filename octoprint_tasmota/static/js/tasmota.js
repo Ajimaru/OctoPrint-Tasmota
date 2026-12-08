@@ -23,6 +23,7 @@ $(function () {
         self.arrSmartplugsTooltips = ko.observableDictionary({});
         self.arrSmartplugsStates = ko.observableDictionary({});
         self.arrSmartplugsLEDColors = ko.observableDictionary({});
+        self.arrSmartplugsDimmer = ko.observableDictionary({});
         self.isPrinting = ko.observable(false);
         self.processing_api_request = ko.observable(false);
         /**
@@ -877,6 +878,7 @@ $(function () {
                 event_on_connecting: ko.observable(false),
                 is_led: ko.observable(false),
                 is_sensor_only: ko.observable(false),
+                is_dimmable: ko.observable(false),
                 brightness: ko.observable(50)
             });
             self.settings.settings.plugins.tasmota.arrSmartplugs.push(
@@ -1038,9 +1040,22 @@ $(function () {
                     console.log("plug data:" + ko.toJSON(plug));
                 }
 
+                var has_dimmer = data.dimmer !== undefined && data.dimmer !== null;
+                if (has_dimmer) {
+                    self.arrSmartplugsDimmer.set(data.ip + "_" + data.idx, data.dimmer);
+                }
+
                 var tooltip = "";
-                if (data.sensor_data || data.energy_data) {
+                if (data.sensor_data || data.energy_data || has_dimmer) {
                     tooltip += '<table style="width: 100%"><thead></thead><tbody>';
+                    if (has_dimmer) {
+                        tooltip +=
+                            "<tr><td>" +
+                            gettext("Brightness") +
+                            ":</td><td>" +
+                            parseInt(data.dimmer, 10) +
+                            " %</td></tr>";
+                    }
                     if (data.sensor_data) {
                         for (let k in data.sensor_data) {
                             tooltip +=
@@ -1153,6 +1168,66 @@ $(function () {
          */
         self.turnOn = function (data) {
             self.sendTurnOn(data);
+        };
+
+        /**
+         * Brightness of a dimmable device for the slider label.
+         *
+         * @param {Object} data - Device.
+         * @returns {string} Brightness in percent, or "-" while unknown.
+         */
+        self.dimmerText = function (data) {
+            var value = self.arrSmartplugsDimmer.get(data.ip() + "_" + data.idx())();
+            return value === null || value === undefined
+                ? "-"
+                : parseInt(value, 10) + " %";
+        };
+
+        /**
+         * Send the slider's brightness to a dimmable device. Bound to "change",
+         * so a drag sends one command when the slider is released.
+         *
+         * @param {Object} data - Device.
+         * @param {Event} event - Change event of the range input.
+         */
+        self.setDimmer = function (data, event) {
+            var value = parseInt(event.target.value, 10);
+            if (isNaN(value)) {
+                return;
+            }
+            self.processing.push(data.ip());
+            $.ajax({
+                url: API_BASEURL + "plugin/tasmota",
+                type: "POST",
+                dataType: "json",
+                data: JSON.stringify({
+                    command: "setDimmer",
+                    ip: data.ip(),
+                    idx: data.idx(),
+                    value: value
+                }),
+                contentType: "application/json; charset=UTF-8"
+            })
+                .done(function (response) {
+                    self.onDataUpdaterPluginMessage("tasmota", response);
+                })
+                .fail(function (jqXHR) {
+                    self.processing.remove(data.ip());
+                    new PNotify({
+                        title: gettext("Tasmota Error"),
+                        text: _.sprintf(
+                            gettext(
+                                "Could not set the brightness of %(plug)s: %(error)s"
+                            ),
+                            {
+                                plug: _.escape(data.label()),
+                                error: _.escape(jqXHR.responseText || jqXHR.statusText)
+                            }
+                        ),
+                        type: "error",
+                        hide: true
+                    });
+                });
         };
 
         /**

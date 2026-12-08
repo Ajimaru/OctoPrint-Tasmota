@@ -8,6 +8,31 @@
                             aria-hidden="true"></i>
     <div class="tasmota_label" data-bind="text: $data.label_extended"></div>
 </a>
+<!-- ko if: ko.utils.unwrapObservable($data.is_dimmable) -->
+<span class="dropdown tasmota_dimmer"
+      data-bind="visible: $root.loginState.loggedIn()">
+    <a href="#"
+       class="dropdown-toggle tasmota_dimmer_toggle"
+       data-toggle="dropdown"
+       title="{{ _('Brightness') }}"><i class="fa fa-caret-down"
+                                        data-bind="style: {color: $root.get_color($data)}"
+                                        aria-hidden="true"></i></a>
+    <!-- clickBubble: false keeps Bootstrap from closing the menu while the slider is dragged -->
+    <div class="dropdown-menu pull-right tasmota_dimmer_menu"
+         data-bind="click: function() { return true; }, clickBubble: false">
+        <div class="tasmota_dimmer_title"
+             data-bind="text: $data.label_extended() || $data.label()"></div>
+        <input type="range"
+               min="1"
+               max="100"
+               step="1"
+               aria-label="{{ _('Brightness') }}"
+               data-bind="value: $root.arrSmartplugsDimmer.get(ip()+'_'+idx()), valueUpdate: 'input', event: {change: $root.setDimmer}, enable: $root.processing().indexOf(ip()) === -1" />
+        <span class="tasmota_dimmer_value"
+              data-bind="text: $root.dimmerText($data)"></span>
+    </div>
+</span>
+<!-- /ko -->
 <!-- /ko -->
 <!-- /ko -->
 <div id="TasmotaWarning"

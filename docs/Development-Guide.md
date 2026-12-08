@@ -72,6 +72,7 @@ SimpleAPI under `/api/plugin/tasmota`. Commands need the **Control Devices** per
 | Command                    | Fields                        | Description                                        |
 | -------------------------- | ----------------------------- | -------------------------------------------------- |
 | `turnOn` / `turnOff`       | `ip`, `idx`                   | Switch a configured device.                        |
+| `setDimmer`                | `ip`, `idx`, `value`          | Set the brightness (0–100) of a device marked as dimmable; 0 powers it off. Returns the device status. |
 | `checkSetOption26` / `setSetOption26` | `ip`, `username`, `password` | Read or set Tasmota's `SetOption26`.      |
 | `enableAutomaticShutdown` / `disableAutomaticShutdown` | — | Switch power off on idle.                  |
 | `abortAutomaticShutdown`   | —                             | Cancel a running power-off countdown.              |

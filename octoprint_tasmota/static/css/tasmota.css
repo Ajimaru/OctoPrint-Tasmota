@@ -82,6 +82,38 @@ input[type="datetime-local"].alert-error {
     float: left;
 }
 
+/* Brightness dropdown for dimmable devices; the caret sits in a span,
+   so it needs its own padding instead of Bootstrap's nav link padding. */
+#navbar_plugin_tasmota > span.tasmota_dimmer {
+    float: left;
+}
+#navbar_plugin_tasmota > span.tasmota_dimmer > a.tasmota_dimmer_toggle {
+    display: block;
+    margin-left: -10px;
+    padding: 10px 10px 10px 2px;
+    text-decoration: none;
+}
+#navbar_plugin_tasmota .tasmota_dimmer_menu {
+    padding: 8px 12px;
+    min-width: 0;
+    white-space: nowrap;
+}
+#navbar_plugin_tasmota .tasmota_dimmer_title {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+#navbar_plugin_tasmota .tasmota_dimmer_menu input[type="range"] {
+    width: 150px;
+    margin: 0;
+    vertical-align: middle;
+}
+#navbar_plugin_tasmota .tasmota_dimmer_value {
+    display: inline-block;
+    min-width: 3.5em;
+    text-align: right;
+    vertical-align: middle;
+}
+
 /* For popover */
 #navbar_plugin_tasmota div.popover {
     width: auto !important;
