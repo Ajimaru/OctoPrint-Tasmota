@@ -140,6 +140,7 @@ class tasmotaPlugin(
         self.thermal_runaway_triggered = False
         self.poll_status = None
         self.keepalive_timer = None
+        self._last_prune = None
         self.abortTimeout = 0
         self._timeout_value = None
         self._abort_timer = None
@@ -201,6 +202,10 @@ class tasmotaPlugin(
             )
             db.commit()
             db.close()
+
+        # Outside the creation guards, so existing databases get the index too
+        self._create_db_indexes()
+        self._prune_databases()
 
         self.abortTimeout = self._settings.get_int(["abortTimeout"])
         self._tasmota_logger.debug("abortTimeout: %s" % self.abortTimeout)
@@ -279,6 +284,8 @@ class tasmotaPlugin(
             "keepalive_interval": 1,
             "keepalive_command": "Event KEEPALIVE=1",
             "keepalive_only_while_printing": False,
+            # 0 keeps all readings
+            "data_retention_days": 0,
         }
 
     def on_settings_load(self):
@@ -354,6 +361,7 @@ class tasmotaPlugin(
                 self.poll_status.start()
 
         self._restart_keepalive_timer()
+        self._prune_databases()
 
     def get_settings_version(self):
         # 14 was used by unreleased test builds; 15 also migrates those.
@@ -876,6 +884,11 @@ class tasmotaPlugin(
         )
 
     def check_statuses(self):
+        # Long-running instances prune once a day, not only at startup.
+        if self._last_prune is None or datetime.now() - self._last_prune > timedelta(
+            days=1
+        ):
+            self._prune_databases()
         for plug in self._settings.get(["arrSmartplugs"]):
             self._plugin_manager.send_plugin_message(
                 self._identifier, self.check_status(plug["ip"], plug["idx"])
@@ -1680,6 +1693,63 @@ class tasmotaPlugin(
         if keys:
             return self.lookup(dic.get(key, {}), *keys)
         return dic.get(key)
+
+    ##~~ Database maintenance
+
+    def _db_targets(self):
+        return (
+            (self.energy_db_path, "energy_data"),
+            (self.sensor_db_path, "sensor_data"),
+        )
+
+    def _create_db_indexes(self):
+        """Index the timestamp range the graph query filters on."""
+        for db_path, table in self._db_targets():
+            if not os.path.exists(db_path):
+                continue
+            try:
+                db = sqlite3.connect(db_path)
+                try:
+                    db.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_%s_timestamp ON %s(timestamp)"
+                        % (table, table)
+                    )
+                    db.commit()
+                finally:
+                    db.close()
+            except sqlite3.Error as e:
+                self._tasmota_logger.warning(
+                    "could not create index on %s: %s" % (table, e)
+                )
+
+    def _prune_databases(self):
+        """Delete readings older than the configured retention; 0 keeps all."""
+        self._last_prune = datetime.now()
+        try:
+            retention_days = int(self._settings.get_int(["data_retention_days"]) or 0)
+        except (TypeError, ValueError):
+            retention_days = 0
+        if retention_days <= 0:
+            return
+        cutoff = (datetime.today() - timedelta(days=retention_days)).isoformat(" ")
+        for db_path, table in self._db_targets():
+            if not os.path.exists(db_path):
+                continue
+            try:
+                db = sqlite3.connect(db_path)
+                try:
+                    removed = db.execute(
+                        "DELETE FROM %s WHERE timestamp < ?" % table, [cutoff]
+                    ).rowcount
+                    db.commit()
+                finally:
+                    db.close()
+                if removed > 0:
+                    self._tasmota_logger.info(
+                        "pruned %s rows older than %s from %s" % (removed, cutoff, table)
+                    )
+            except sqlite3.Error as e:
+                self._tasmota_logger.warning("could not prune %s: %s" % (table, e))
 
     ##~~ Keepalive
 

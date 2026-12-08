@@ -312,6 +312,22 @@
                            data-bind="value: settings.settings.plugins.tasmota.cost_rate, tooltip: {}" />
                 </div>
             </div>
+            <div class="control-group span6">
+                <label class="control-label">{{ _("Data Retention") }}</label>
+                <div class="controls">
+                    <div class="input-append"
+                         data-toggle="tooltip"
+                         data-bind="tooltip: {}"
+                         title="{{ _('Delete energy and sensor readings older than this many days. 0 keeps all readings.') }}">
+                        <input type="number"
+                               min="0"
+                               step="1"
+                               class="input input-mini"
+                               data-bind="value: settings.settings.plugins.tasmota.data_retention_days" />
+                        <span class="add-on">{{ _("days") }}</span>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="row-fluid">
             <div class="control-group span6">
