@@ -725,7 +725,7 @@ class tasmotaPlugin(
                     timeout=self._settings.get_int(["request_timeout"]),
                 )
                 response = webresponse.json()
-            chk = response["POWER%s" % plug["idx"]]
+            chk = self._power_state(response, plug["idx"]) or "UNKNOWN"
         except Exception as e:
             self._log_connection_error(plug["ip"], e)
             response = "Unknown error turning on %s index %s." % (plugip, plugidx)
@@ -814,7 +814,7 @@ class tasmotaPlugin(
                     timeout=self._settings.get_int(["request_timeout"]),
                 )
                 response = webresponse.json()
-            chk = response["POWER%s" % plug["idx"]]
+            chk = self._power_state(response, plug["idx"]) or "UNKNOWN"
             if chk.upper() in ["OFF", "0"]:
                 self._plugin_manager.send_plugin_message(
                     self._identifier,
@@ -867,8 +867,7 @@ class tasmotaPlugin(
                 self._tasmota_logger.debug(
                     "%s index %s response: %s" % (plugip, plugidx, response)
                 )
-                # chk = response["POWER%s" % plugidx]
-                chk = self.lookup(response, *["StatusSTS", "POWER" + plugidx])
+                chk = self._power_state(response.get("StatusSTS") or {}, plugidx)
                 if chk is None:
                     chk = "UNKNOWN"
                 # Status 0 already carries the brightness; lights with several
@@ -1625,6 +1624,16 @@ class tasmotaPlugin(
         if keys:
             return self.lookup(dic.get(key, {}), *keys)
         return dic.get(key)
+
+    def _power_state(self, response, idx):
+        """
+        Relay state from a Tasmota reply. Single-relay devices answer with a plain
+        "POWER", also to "Power1" commands, and never match a blank index.
+        """
+        state = response.get("POWER%s" % idx)
+        if state is None and idx in ("", "1"):
+            state = response.get("POWER")
+        return state
 
     def _plug_key(self, plug):
         return "%s:%s" % (plug["ip"], plug["idx"])
