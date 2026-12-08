@@ -129,6 +129,7 @@ class tasmotaPlugin(
     octoprint.plugin.SimpleApiPlugin,
     octoprint.plugin.StartupPlugin,
     octoprint.plugin.ProgressPlugin,
+    octoprint.plugin.ShutdownPlugin,
     octoprint.plugin.EventHandlerPlugin,
 ):
     def __init__(self):
@@ -228,6 +229,19 @@ class tasmotaPlugin(
             )
             self.poll_status.start()
 
+    ##~~ ShutdownPlugin mixin
+
+    def on_shutdown(self):
+        # Stop our timers so they cannot fire while OctoPrint shuts down. Must not
+        # block; the power off itself happens in the Shutdown event handler.
+        for timer in (self.poll_status,):
+            if timer is not None:
+                try:
+                    timer.cancel()
+                except Exception:
+                    pass
+        self.poll_status = None
+
     ##~~ SettingsPlugin mixin
 
     def get_settings_defaults(self):
@@ -241,6 +255,7 @@ class tasmotaPlugin(
             "event_on_error_monitoring": False,
             "event_on_disconnect_monitoring": False,
             "event_on_connecting_monitoring": False,
+            "event_on_shutdown_monitoring": False,
             "arrSmartplugs": [],
             "abortTimeout": 30,
             "powerOffWhenIdle": False,
@@ -329,7 +344,8 @@ class tasmotaPlugin(
                 self.poll_status.start()
 
     def get_settings_version(self):
-        return 13
+        # 14 was used by unreleased test builds; 15 also migrates those.
+        return 15
 
     def on_settings_migrate(self, target, current=None):
         if current is None:
@@ -337,7 +353,7 @@ class tasmotaPlugin(
             # before OctoPrint wrote the version. Plugs that already carry the newest
             # field were saved by this version and are kept.
             plugs = self._settings.get(["arrSmartplugs"]) or []
-            if all("is_dimmable" in plug for plug in plugs):
+            if all("event_on_shutdown" in plug for plug in plugs):
                 return
             current = 0
         if current < 6:
@@ -395,6 +411,13 @@ class tasmotaPlugin(
             arrSmartplugs_new = []
             for plug in self._settings.get(["arrSmartplugs"]):
                 plug["is_dimmable"] = False
+                arrSmartplugs_new.append(plug)
+            self._settings.set(["arrSmartplugs"], arrSmartplugs_new)
+        if current < 15:
+            # Off for every device; setdefault keeps values from test builds.
+            arrSmartplugs_new = []
+            for plug in self._settings.get(["arrSmartplugs"]):
+                plug.setdefault("event_on_shutdown", False)
                 arrSmartplugs_new.append(plug)
             self._settings.set(["arrSmartplugs"], arrSmartplugs_new)
 
@@ -501,6 +524,21 @@ class tasmotaPlugin(
             self._tasmota_logger.debug("powering off due to %s event." % event)
             for plug in self._settings.get(["arrSmartplugs"]):
                 if plug["event_on_disconnect"] == True:
+                    self._tasmota_logger.debug(
+                        "powering off %s:%s due to %s event."
+                        % (plug["ip"], plug["idx"], event)
+                    )
+                    self.turn_off(plug["ip"], plug["idx"])
+
+        # Shutdown Event
+        if event == Events.SHUTDOWN and self._settings.get_boolean(
+            ["event_on_shutdown_monitoring"]
+        ):
+            # Synchronous on purpose: this is the last event OctoPrint handles, so a
+            # background thread would be stopped before it sent anything.
+            self._tasmota_logger.debug("powering off due to %s event." % event)
+            for plug in self._settings.get(["arrSmartplugs"]):
+                if plug.get("event_on_shutdown"):
                     self._tasmota_logger.debug(
                         "powering off %s:%s due to %s event."
                         % (plug["ip"], plug["idx"], event)
