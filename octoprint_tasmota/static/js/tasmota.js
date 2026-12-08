@@ -875,6 +875,8 @@ $(function () {
                 event_on_error: ko.observable(false),
                 event_on_disconnect: ko.observable(false),
                 event_on_shutdown: ko.observable(false),
+                hide_off: ko.observable(false),
+                confirm_off: ko.observable(false),
                 event_on_upload: ko.observable(false),
                 event_on_connecting: ko.observable(false),
                 is_led: ko.observable(false),
@@ -1159,8 +1161,13 @@ $(function () {
             ) {
                 return;
             }
+            var state = self.arrSmartplugsStates.get(data.ip() + "_" + data.idx())();
+            // No spinner for a manual power off that is disabled for this device
+            if (state === "on" && ko.utils.unwrapObservable(data.hide_off)) {
+                return;
+            }
             self.processing.push(data.ip());
-            switch (self.arrSmartplugsStates.get(data.ip() + "_" + data.idx())()) {
+            switch (state) {
                 case "on":
                     self.turnOff(data);
                     break;
@@ -1270,10 +1277,15 @@ $(function () {
          * @param {Object} data - Device.
          */
         self.turnOff = function (data) {
-            if (
-                (data.displayWarning() || (self.isPrinting() && data.warnPrinting())) &&
-                !$("#TasmotaWarning").is(":visible")
-            ) {
+            if (ko.utils.unwrapObservable(data.hide_off)) {
+                self.processing.remove(data.ip());
+                return;
+            }
+            var needs_confirmation =
+                data.displayWarning() ||
+                ko.utils.unwrapObservable(data.confirm_off) ||
+                (self.isPrinting() && data.warnPrinting());
+            if (needs_confirmation && !$("#TasmotaWarning").is(":visible")) {
                 self.selectedPlug(data);
                 $("#TasmotaWarning").modal("show");
             } else {

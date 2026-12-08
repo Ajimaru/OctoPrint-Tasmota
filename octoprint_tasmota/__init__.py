@@ -420,6 +420,8 @@ class tasmotaPlugin(
             arrSmartplugs_new = []
             for plug in self._settings.get(["arrSmartplugs"]):
                 plug.setdefault("event_on_shutdown", False)
+                plug.setdefault("hide_off", False)
+                plug.setdefault("confirm_off", False)
                 arrSmartplugs_new.append(plug)
             self._settings.set(["arrSmartplugs"], arrSmartplugs_new)
 
@@ -1101,6 +1103,19 @@ class tasmotaPlugin(
             self.turn_on("{ip}".format(**data), "{idx}".format(**data))
         # return flask.jsonify(self.check_status("{ip}".format(**data), "{idx}".format(**data)))
         elif command == "turnOff":
+            # Manual power off can be disabled per device; enforced here too, not
+            # only in the UI. Automation calls turn_off directly and still works.
+            plug = self.plug_search(
+                self._settings.get(["arrSmartplugs"]),
+                "ip",
+                "{ip}".format(**data),
+                "idx",
+                "{idx}".format(**data),
+            )
+            if plug is not None and plug.get("hide_off"):
+                return flask.make_response(
+                    "Manual power off is disabled for this device", 403
+                )
             self.turn_off("{ip}".format(**data), "{idx}".format(**data))
         # return flask.jsonify(self.check_status("{ip}".format(**data), "{idx}".format(**data)))
         elif command == "setDimmer":

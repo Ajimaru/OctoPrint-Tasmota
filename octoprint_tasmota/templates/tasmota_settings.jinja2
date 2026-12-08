@@ -710,7 +710,30 @@
                             </label>
                         </div>
                     </div>
-                    <div class="span2"></div>
+                    <div class="span2">
+                        <div class="controls"
+                             data-toggle="tooltip"
+                             data-bind="tooltip: {container: '#TasmotaEditor'}"
+                             title="{{ _('Always ask for confirmation before powering off manually, even when idle.') }}">
+                            <label class="checkbox">
+                                <input type="checkbox" data-bind="checked: confirm_off" />
+                                {{ _("Always Confirm Off") }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="span2">
+                        <div class="controls"
+                             data-toggle="tooltip"
+                             data-bind="tooltip: {container: '#TasmotaEditor'}"
+                             title="{{ _('Disable manual power off for this device. Automatic power off and G-code still work.') }}">
+                            <label class="checkbox">
+                                <input type="checkbox" data-bind="checked: hide_off" />
+                                {{ _("Disable Manual Off") }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <div class="row-fluid">
                     <div class="span6">
