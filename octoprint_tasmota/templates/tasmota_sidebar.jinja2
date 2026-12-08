@@ -2,7 +2,8 @@
 <div id="tasmotasmartplugs"
      class="row-fluid"
      data-bind="foreach: filteredSmartplugs">
-    <div class="row-fluid" data-bind="css: currentState">
+    <div class="row-fluid"
+         data-bind="css: $root.arrSmartplugsStates.get(ip()+'_'+idx())()">
         {{ _("Plug:") }} <strong data-bind="text: label"></strong>
         <br />
     </div>
