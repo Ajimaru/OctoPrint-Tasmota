@@ -1,11 +1,13 @@
 import logging
 import os
+import re
 import sqlite3
 import threading
 import time
 from datetime import datetime, timedelta
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
+from urllib.parse import unquote_plus
 
 import flask
 import octoprint.plugin
@@ -79,6 +81,28 @@ except ImportError:
                 self.on_reset()
 
 
+# Device passwords in request URLs ("password=...") and in logged dicts or JSON.
+_URL_PASSWORD = re.compile(r"(password=)([^&\s'\"]*)", re.IGNORECASE)
+_DICT_PASSWORD = re.compile(r"""(['"]password['"]\s*:\s*)(['"])(.*?)\2""", re.IGNORECASE)
+
+
+def redact_credentials(text):
+    """Replace device passwords in a log text by one * per character."""
+    text = _URL_PASSWORD.sub(
+        lambda m: m.group(1) + "*" * len(unquote_plus(m.group(2))), text
+    )
+    return _DICT_PASSWORD.sub(
+        lambda m: m.group(1) + m.group(2) + "*" * len(m.group(3)) + m.group(2), text
+    )
+
+
+class RedactingFormatter(logging.Formatter):
+    """Formatter that masks device passwords, tracebacks included."""
+
+    def format(self, record):
+        return redact_credentials(super().format(record))
+
+
 def query_series(db_path, table, columns, start_date, end_date):
     """Return one row per plug: "ip:idx", then comma-joined timestamps and values.
 
@@ -139,7 +163,7 @@ class tasmotaPlugin(
             backupCount=3,
         )
         tasmota_logging_handler.setFormatter(
-            logging.Formatter("[%(asctime)s] %(levelname)s: %(message)s")
+            RedactingFormatter("[%(asctime)s] %(levelname)s: %(message)s")
         )
         tasmota_logging_handler.setLevel(logging.DEBUG)
 
@@ -688,11 +712,8 @@ class tasmotaPlugin(
                 )
                 response = webresponse.json()
             chk = response["POWER%s" % plug["idx"]]
-        except Exception:
-            self._tasmota_logger.error(
-                "Invalid ip or unknown error connecting to %s." % plug["ip"],
-                exc_info=True,
-            )
+        except Exception as e:
+            self._log_connection_error(plug["ip"], e)
             response = "Unknown error turning on %s index %s." % (plugip, plugidx)
             chk = "UNKNOWN"
 
@@ -785,14 +806,19 @@ class tasmotaPlugin(
                     self._identifier,
                     {"currentState": "off", "ip": plugip, "idx": plugidx},
                 )
-        except Exception:
-            self._tasmota_logger.error(
-                "Invalid ip or unknown error connecting to %s." % plug["ip"],
-                exc_info=True,
-            )
+        except Exception as e:
+            self._log_connection_error(plug["ip"], e)
             response = "Unknown error turning off %s index %s." % (plugip, plugidx)
 
         self._tasmota_logger.debug(response)
+
+    def _log_connection_error(self, host, error):
+        """Log a failed device request; the traceback only with debug logging on."""
+        self._tasmota_logger.error(
+            "Invalid ip or unknown error connecting to %s: %s"
+            % (host, type(error).__name__),
+            exc_info=self._tasmota_logger.isEnabledFor(logging.DEBUG),
+        )
 
     def check_statuses(self):
         for plug in self._settings.get(["arrSmartplugs"]):
@@ -901,11 +927,8 @@ class tasmotaPlugin(
                         db.close()
                 else:
                     sensor_data = None
-            except Exception:
-                self._tasmota_logger.error(
-                    "Invalid ip or unknown error connecting to %s." % plugip,
-                    exc_info=True,
-                )
+            except Exception as e:
+                self._log_connection_error(plugip, e)
                 response = "unknown error with %s." % plugip
                 chk = "UNKNOWN"
                 energy_data = None
