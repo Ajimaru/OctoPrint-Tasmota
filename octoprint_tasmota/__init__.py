@@ -1550,7 +1550,9 @@ class tasmotaPlugin(
             highest_temp = 0
             heaters_above_waittemp = []
             for heater, entry in heaters.items():
-                if not heater.startswith("tool") or heater in ignored_heaters:
+                # All heaters count, as the setting's tooltip says; anything the
+                # user does not want to wait for goes into idleIgnoreHeaters.
+                if heater in ignored_heaters:
                     continue
 
                 actual = entry.get("actual")
