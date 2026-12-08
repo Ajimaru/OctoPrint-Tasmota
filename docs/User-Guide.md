@@ -15,8 +15,13 @@ The interface follows OctoPrint's language setting; English and German are inclu
 <img src="../assets/img/navbar.png" width="325" alt="Navbar with one icon per Tasmota device">
 
 Each device gets an icon in the navbar, coloured by its state (on, off, unknown). Click it to
-switch the device; with **Warning Prompt** on, the plugin asks first, and with **Warn While
-Printing** also during a print.
+switch the device; with **Warning Prompt** or **Always Confirm Off** on, the plugin asks first,
+and with **Warn While Printing** also during a print. With **Disable Manual Off** the device
+cannot be switched off from the navbar at all; automatic power off still works.
+
+With **Cost per kWh** set, the energy a print used (the difference of each device's kWh meter
+between print start and end) is multiplied with the rate and stored with the file as its last
+power cost.
 
 Devices marked as **Dimmer** get a small arrow next to their icon. It opens a slider that sets
 the brightness from 1 to 100 % (Tasmota's `Dimmer` command); the value is sent when the slider
@@ -49,6 +54,8 @@ small SQLite databases in the plugin's data folder.
 The **Tasmota** tab plots total energy, current, power and cost (total kWh × **Cost per
 kWh**) for devices with power monitoring, plus temperature and humidity of attached sensors.
 Pick the time range with **Start** and **End** and click **Update**; the legend can be toggled.
+With polling on, the open graph is redrawn at the polling interval; a range that ends now moves
+along, a range picked in the past stays as it is.
 A value a sensor does not report (a temperature-only sensor has no humidity) gets no curve,
 and a single missing reading leaves a gap in its curve.
 
@@ -59,7 +66,10 @@ and a single missing reading leaves a gap in its curve.
 - **Power off** on idle, after the idle timeout, once the heaters have cooled down and the
   timelapse is rendered. A countdown with a cancel button appears first.
 - **Safety:** power off on thermal runaway, on a printer error or when the printer
-  disconnects.
+  disconnects; after an error or disconnect optionally only once the heaters have cooled
+  down. Devices can also be powered off when OctoPrint shuts down.
+- **Keepalive:** a command sent to the device at a fixed interval lets a rule on the device
+  cut power when OctoPrint stops responding (see [Configuration](Configuration.md)).
 - **G-code:** `M80 <ip> <index>` and `M81 <ip> <index>` switch a device from a print file.
 - **@-commands:** `@TASMOTAON <ip> <index>` and `@TASMOTAOFF <ip> <index>` do the same;
   `@TASMOTAIDLEON` and `@TASMOTAIDLEOFF` switch "power off on idle" on and off.

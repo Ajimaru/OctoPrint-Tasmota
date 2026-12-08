@@ -146,6 +146,32 @@
                 <div class="controls">
                     <label class="checkbox">
                         <input type="checkbox"
+                               title="{{ _('Wait for the heaters to cool below the idle target temperature before powering off on an error or disconnect, to avoid heat creep in the hotend. Thermal runaway always powers off immediately.') }}"
+                               data-toggle="tooltip"
+                               data-bind="checked: settings.settings.plugins.tasmota.event_off_wait_for_heaters, enable: settings.settings.plugins.tasmota.event_on_error_monitoring() || settings.settings.plugins.tasmota.event_on_disconnect_monitoring(), tooltip: {}" />
+                        {{ _("Let heaters cool down first") }}
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="control-group">
+                <div class="controls">
+                    <label class="checkbox">
+                        <input type="checkbox"
+                               title="{{ _('When enabled, relays with the option enabled are powered off when OctoPrint shuts down.') }}"
+                               data-toggle="tooltip"
+                               data-bind="checked: settings.settings.plugins.tasmota.event_on_shutdown_monitoring, tooltip: {}" />
+                        {{ _("Shutdown Event Monitoring") }}
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
+            <div class="control-group">
+                <div class="controls">
+                    <label class="checkbox">
+                        <input type="checkbox"
                                title="{{ _('When enabled auto power on enabled devices when file is uploaded to OctoPrint with the option to automatically start printing.') }}"
                                data-toggle="tooltip"
                                data-bind="checked: settings.settings.plugins.tasmota.event_on_upload_monitoring, tooltip: {}" />
@@ -218,6 +244,62 @@
             </div>
         </div>
         <div class="row-fluid">
+            <div class="control-group">
+                <div class="controls">
+                    <label class="checkbox">
+                        <input type="checkbox"
+                               title="{{ _('Periodically send a command to the selected devices, so a watchdog rule on the device can cut power when OctoPrint stops checking in.') }}"
+                               data-toggle="tooltip"
+                               data-bind="checked: settings.settings.plugins.tasmota.keepalive_enabled, tooltip: {}" />
+                        {{ _("Enable keepalive.") }}
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid"
+             data-bind="visible: settings.settings.plugins.tasmota.keepalive_enabled()">
+            <div class="control-group span6">
+                <label class="control-label">{{ _("Keepalive Interval") }}</label>
+                <div class="controls">
+                    <div class="input-append"
+                         data-toggle="tooltip"
+                         data-bind="tooltip: {}"
+                         title="{{ _('Time between keepalive commands. Must be shorter than the timeout of the rule on the device.') }}">
+                        <input type="number"
+                               min="0"
+                               step="0.5"
+                               class="input input-mini"
+                               data-bind="value: settings.settings.plugins.tasmota.keepalive_interval" />
+                        <span class="add-on">{{ _("mins") }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="control-group span6">
+                <label class="control-label">{{ _("Keepalive Command") }}</label>
+                <div class="controls">
+                    <input type="text"
+                           class="input-block-level"
+                           title="{{ _('Command sent to the device, for example Event KEEPALIVE=1') }}"
+                           data-toggle="tooltip"
+                           data-bind="value: settings.settings.plugins.tasmota.keepalive_command, tooltip: {}" />
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid"
+             data-bind="visible: settings.settings.plugins.tasmota.keepalive_enabled()">
+            <div class="control-group">
+                <div class="controls">
+                    <label class="checkbox">
+                        <input type="checkbox"
+                               title="{{ _('Only send keepalive commands while a print is running.') }}"
+                               data-toggle="tooltip"
+                               data-bind="checked: settings.settings.plugins.tasmota.keepalive_only_while_printing, tooltip: {}" />
+                        {{ _("Only while printing.") }}
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="row-fluid">
             <div class="control-group span6">
                 <label class="control-label">{{ _("Cost per kWh") }}</label>
                 <div class="controls">
@@ -228,6 +310,22 @@
                            step="0.1"
                            class="input input-mini"
                            data-bind="value: settings.settings.plugins.tasmota.cost_rate, tooltip: {}" />
+                </div>
+            </div>
+            <div class="control-group span6">
+                <label class="control-label">{{ _("Data Retention") }}</label>
+                <div class="controls">
+                    <div class="input-append"
+                         data-toggle="tooltip"
+                         data-bind="tooltip: {}"
+                         title="{{ _('Delete energy and sensor readings older than this many days. 0 keeps all readings.') }}">
+                        <input type="number"
+                               min="0"
+                               step="1"
+                               class="input input-mini"
+                               data-bind="value: settings.settings.plugins.tasmota.data_retention_days" />
+                        <span class="add-on">{{ _("days") }}</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -526,7 +624,7 @@
                          title="{{ _('Font Awesome icon class name for the navbar button.') }}">
                         <label class="control-label">{{ _("Icon Class") }}</label><input type="text"
                                                                                          class="input-block-level"
-                                                                                         data-bind="value: icon, iconpicker: icon,iconpickerOptions: {hideOnSelect: true, collision: true}" />
+                                                                                         data-bind="value: icon, tasmotaIconpicker: icon,iconpickerOptions: {hideOnSelect: true, collision: true}" />
                     </div>
                 </div>
                 <div class="span1">
@@ -647,7 +745,19 @@
                                   data-bind="visible: autoDisconnect">{{ _("secs") }}</span>
                         </div>
                     </div>
-                    <div class="span2"></div>
+                    <div class="span2">
+                        <div class="controls"
+                             data-toggle="tooltip"
+                             data-bind="tooltip: {container: '#TasmotaEditor'}"
+                             title="{{ _('Automatically power off this relay when Shutdown Event Monitoring is enabled.') }}">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: event_on_shutdown, enable: $root.settings.settings.plugins.tasmota.event_on_shutdown_monitoring()"
+                                       disabled />
+                                {{ _("Off on Shutdown") }}
+                            </label>
+                        </div>
+                    </div>
                     <div class="span2">
                         <div class="controls"
                              data-toggle="tooltip"
@@ -672,7 +782,43 @@
                             </label>
                         </div>
                     </div>
-                    <div class="span2"></div>
+                    <div class="span2">
+                        <div class="controls"
+                             data-toggle="tooltip"
+                             data-bind="tooltip: {container: '#TasmotaEditor'}"
+                             title="{{ _('Always ask for confirmation before powering off manually, even when idle.') }}">
+                            <label class="checkbox">
+                                <input type="checkbox" data-bind="checked: confirm_off" />
+                                {{ _("Always Confirm Off") }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="span2">
+                        <div class="controls"
+                             data-toggle="tooltip"
+                             data-bind="tooltip: {container: '#TasmotaEditor'}"
+                             title="{{ _('Disable manual power off for this device. Automatic power off and G-code still work.') }}">
+                            <label class="checkbox">
+                                <input type="checkbox" data-bind="checked: hide_off" />
+                                {{ _("Disable Manual Off") }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="span2">
+                        <div class="controls"
+                             data-toggle="tooltip"
+                             data-bind="tooltip: {container: '#TasmotaEditor'}"
+                             title="{{ _('Send the keepalive command configured in the plugin settings to this device.') }}">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: keepalive, enable: $root.settings.settings.plugins.tasmota.keepalive_enabled()"
+                                       disabled />
+                                {{ _("Send Keepalive") }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
                 <div class="row-fluid">
                     <div class="span6">

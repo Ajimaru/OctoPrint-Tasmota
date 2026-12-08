@@ -129,14 +129,18 @@ class tasmotaPlugin(
     octoprint.plugin.SimpleApiPlugin,
     octoprint.plugin.StartupPlugin,
     octoprint.plugin.ProgressPlugin,
+    octoprint.plugin.ShutdownPlugin,
     octoprint.plugin.EventHandlerPlugin,
 ):
     def __init__(self):
         self.print_job_power = 0.0
+        self.print_job_power_start = {}
         self._logger = logging.getLogger("octoprint.plugins.tasmota")
         self._tasmota_logger = logging.getLogger("octoprint.plugins.tasmota.debug")
         self.thermal_runaway_triggered = False
         self.poll_status = None
+        self.keepalive_timer = None
+        self._last_prune = None
         self.abortTimeout = 0
         self._timeout_value = None
         self._abort_timer = None
@@ -199,6 +203,10 @@ class tasmotaPlugin(
             db.commit()
             db.close()
 
+        # Outside the creation guards, so existing databases get the index too
+        self._create_db_indexes()
+        self._prune_databases()
+
         self.abortTimeout = self._settings.get_int(["abortTimeout"])
         self._tasmota_logger.debug("abortTimeout: %s" % self.abortTimeout)
 
@@ -226,6 +234,21 @@ class tasmotaPlugin(
                 self.check_statuses,
             )
             self.poll_status.start()
+        self._restart_keepalive_timer()
+
+    ##~~ ShutdownPlugin mixin
+
+    def on_shutdown(self):
+        # Stop our timers so they cannot fire while OctoPrint shuts down. Must not
+        # block; the power off itself happens in the Shutdown event handler.
+        for timer in (self.poll_status, self.keepalive_timer):
+            if timer is not None:
+                try:
+                    timer.cancel()
+                except Exception:
+                    pass
+        self.poll_status = None
+        self.keepalive_timer = None
 
     ##~~ SettingsPlugin mixin
 
@@ -240,6 +263,9 @@ class tasmotaPlugin(
             "event_on_error_monitoring": False,
             "event_on_disconnect_monitoring": False,
             "event_on_connecting_monitoring": False,
+            "event_on_shutdown_monitoring": False,
+            # cool down before an error/disconnect power off, against heat creep
+            "event_off_wait_for_heaters": False,
             "arrSmartplugs": [],
             "abortTimeout": 30,
             "powerOffWhenIdle": False,
@@ -253,6 +279,13 @@ class tasmotaPlugin(
             "event_on_upload_monitoring_start_print": False,
             "cost_rate": 0,
             "request_timeout": 3,
+            # periodic command for a watchdog rule on the device
+            "keepalive_enabled": False,
+            "keepalive_interval": 1,
+            "keepalive_command": "Event KEEPALIVE=1",
+            "keepalive_only_while_printing": False,
+            # 0 keeps all readings
+            "data_retention_days": 0,
         }
 
     def on_settings_load(self):
@@ -267,8 +300,8 @@ class tasmotaPlugin(
 
     def on_settings_save(self, data):
         old_debug_logging = self._settings.get_boolean(["debug_logging"])
-        old_polling_value = self._settings.get_boolean(["pollingEnabled"])
-        old_polling_timer = self._settings.get(["pollingInterval"])
+        old_polling_value = self._settings.get_boolean(["polling_enabled"])
+        old_polling_timer = self._settings.get(["polling_interval"])
         old_powerOffWhenIdle = self._settings.get_boolean(["powerOffWhenIdle"])
 
         octoprint.plugin.SettingsPlugin.on_settings_save(self, data)
@@ -303,8 +336,8 @@ class tasmotaPlugin(
             self._stop_idle_timer()
 
         new_debug_logging = self._settings.get_boolean(["debug_logging"])
-        new_polling_value = self._settings.get_boolean(["pollingEnabled"])
-        new_polling_timer = self._settings.get(["pollingInterval"])
+        new_polling_value = self._settings.get_boolean(["polling_enabled"])
+        new_polling_timer = self._settings.get(["polling_interval"])
 
         if old_debug_logging != new_debug_logging:
             if new_debug_logging:
@@ -313,20 +346,26 @@ class tasmotaPlugin(
                 self._tasmota_logger.setLevel(logging.INFO)
 
         if (
-            new_polling_value and not old_polling_value
-        ) or old_polling_timer != new_polling_timer:
+            new_polling_value != old_polling_value
+            or old_polling_timer != new_polling_timer
+        ):
             if self.poll_status:
                 self.poll_status.cancel()
+                self.poll_status = None
 
-            if new_polling_value:
+            if new_polling_value and self._settings.get_float(["polling_interval"]) > 0:
                 self.poll_status = RepeatedTimer(
-                    self._settings.get_float(["pollingInterval"]) * 60,
+                    self._settings.get_float(["polling_interval"]) * 60,
                     self.check_statuses,
                 )
                 self.poll_status.start()
 
+        self._restart_keepalive_timer()
+        self._prune_databases()
+
     def get_settings_version(self):
-        return 13
+        # 14 was used by unreleased test builds; 15 also migrates those.
+        return 15
 
     def on_settings_migrate(self, target, current=None):
         if current is None:
@@ -334,7 +373,7 @@ class tasmotaPlugin(
             # before OctoPrint wrote the version. Plugs that already carry the newest
             # field were saved by this version and are kept.
             plugs = self._settings.get(["arrSmartplugs"]) or []
-            if all("is_dimmable" in plug for plug in plugs):
+            if all("event_on_shutdown" in plug for plug in plugs):
                 return
             current = 0
         if current < 6:
@@ -392,6 +431,16 @@ class tasmotaPlugin(
             arrSmartplugs_new = []
             for plug in self._settings.get(["arrSmartplugs"]):
                 plug["is_dimmable"] = False
+                arrSmartplugs_new.append(plug)
+            self._settings.set(["arrSmartplugs"], arrSmartplugs_new)
+        if current < 15:
+            # Off for every device; setdefault keeps values from test builds.
+            arrSmartplugs_new = []
+            for plug in self._settings.get(["arrSmartplugs"]):
+                plug.setdefault("event_on_shutdown", False)
+                plug.setdefault("hide_off", False)
+                plug.setdefault("confirm_off", False)
+                plug.setdefault("keepalive", False)
                 arrSmartplugs_new.append(plug)
             self._settings.set(["arrSmartplugs"], arrSmartplugs_new)
 
@@ -469,13 +518,7 @@ class tasmotaPlugin(
             ["event_on_error_monitoring"]
         ):
             self._tasmota_logger.debug("powering off due to %s event." % event)
-            for plug in self._settings.get(["arrSmartplugs"]):
-                if plug["event_on_error"] == True:
-                    self._tasmota_logger.debug(
-                        "powering off %s:%s due to %s event."
-                        % (plug["ip"], plug["idx"], event)
-                    )
-                    self.turn_off(plug["ip"], plug["idx"])
+            self._power_off_for_event(event, "event_on_error")
 
         if (
             event == Events.CONNECTING
@@ -496,8 +539,17 @@ class tasmotaPlugin(
             ["event_on_disconnect_monitoring"]
         ):
             self._tasmota_logger.debug("powering off due to %s event." % event)
+            self._power_off_for_event(event, "event_on_disconnect")
+
+        # Shutdown Event
+        if event == Events.SHUTDOWN and self._settings.get_boolean(
+            ["event_on_shutdown_monitoring"]
+        ):
+            # Synchronous on purpose: this is the last event OctoPrint handles, so a
+            # background thread would be stopped before it sent anything.
+            self._tasmota_logger.debug("powering off due to %s event." % event)
             for plug in self._settings.get(["arrSmartplugs"]):
-                if plug["event_on_disconnect"] == True:
+                if plug.get("event_on_shutdown"):
                     self._tasmota_logger.debug(
                         "powering off %s:%s due to %s event."
                         % (plug["ip"], plug["idx"], event)
@@ -591,12 +643,15 @@ class tasmotaPlugin(
                     "thermal runaway event triggered prior to last connection."
                 )
                 self.thermal_runaway_triggered = False
+            # Meter readings per device, so the print end can take the difference
+            self.print_job_power_start = {}
             for plug in self._settings.get(["arrSmartplugs"]):
-                status = self.check_status(plug["ip"], plug["idx"])
-                self.print_job_power -= float(
-                    self.deep_get(status, ["energy_data", "Total"], default=0)
-                )
-                self._tasmota_logger.debug(self.print_job_power)
+                total = self._energy_total(plug)
+                if total is not None:
+                    self.print_job_power_start[self._plug_key(plug)] = total
+            self._tasmota_logger.debug(
+                "energy counters at print start: %s" % self.print_job_power_start
+            )
 
         if event == Events.PRINT_STARTED:
             self._autostart_file = None
@@ -624,37 +679,45 @@ class tasmotaPlugin(
         if event == Events.PRINT_DONE and self.print_job_started:
             self._tasmota_logger.debug(payload)
 
-            for plug in self._settings.get(["arrSmartplugs"]):
-                status = self.check_status(plug["ip"], plug["idx"])
-                self.print_job_power += float(
-                    self.deep_get(status, ["energy_data", "Total"], default=0)
+            try:
+                self.print_job_power = self._print_energy_used()
+                self._tasmota_logger.debug("power used: %s kWh" % self.print_job_power)
+                power_cost = self.print_job_power * self._settings.get_float(
+                    ["cost_rate"]
                 )
-                self._tasmota_logger.debug(self.print_job_power)
-
-            hours = (payload.get("time", 0) / 60) / 60
-            self._tasmota_logger.debug("hours: %s" % hours)
-            power_used = self.print_job_power * hours
-            self._tasmota_logger.debug("power used: %s" % power_used)
-            power_cost = power_used * self._settings.get_float(["cost_rate"])
-            self._tasmota_logger.debug("power total cost: %s" % power_cost)
-
-            self._storage_interface = self._file_manager._storage(
-                payload.get("origin", "local")
-            )
-            self._storage_interface.set_additional_metadata(
-                payload.get("path"),
-                "statistics",
-                {"lastPowerCost": {"_default": float("{:.4f}".format(power_cost))}},
-                merge=True,
-            )
-
-            self._autostart_file = None
-            self.print_job_power = 0.0
-            self.print_job_started = False
+                self._tasmota_logger.debug("power total cost: %s" % power_cost)
+                try:
+                    self._storage_interface = self._file_manager._storage(
+                        payload.get("origin", "local")
+                    )
+                    self._storage_interface.set_additional_metadata(
+                        payload.get("path"),
+                        "statistics",
+                        {
+                            "lastPowerCost": {
+                                "_default": float("{:.4f}".format(power_cost))
+                            }
+                        },
+                        merge=True,
+                    )
+                except Exception:
+                    # Some storages (SD card, connector-backed ones) keep no custom
+                    # metadata; that must not abort the rest of this handler.
+                    self._tasmota_logger.debug(
+                        "could not store power cost metadata for %s"
+                        % payload.get("path"),
+                        exc_info=True,
+                    )
+            finally:
+                self._autostart_file = None
+                self.print_job_power = 0.0
+                self.print_job_power_start = {}
+                self.print_job_started = False
 
         if event == Events.PRINT_CANCELLED:
             self._autostart_file = None
             self.print_job_power = 0.0
+            self.print_job_power_start = {}
             self.print_job_started = False
 
         # Timelapse events
@@ -711,7 +774,7 @@ class tasmotaPlugin(
                     timeout=self._settings.get_int(["request_timeout"]),
                 )
                 response = webresponse.json()
-            chk = response["POWER%s" % plug["idx"]]
+            chk = self._power_state(response, plug["idx"]) or "UNKNOWN"
         except Exception as e:
             self._log_connection_error(plug["ip"], e)
             response = "Unknown error turning on %s index %s." % (plugip, plugidx)
@@ -800,7 +863,7 @@ class tasmotaPlugin(
                     timeout=self._settings.get_int(["request_timeout"]),
                 )
                 response = webresponse.json()
-            chk = response["POWER%s" % plug["idx"]]
+            chk = self._power_state(response, plug["idx"]) or "UNKNOWN"
             if chk.upper() in ["OFF", "0"]:
                 self._plugin_manager.send_plugin_message(
                     self._identifier,
@@ -821,6 +884,11 @@ class tasmotaPlugin(
         )
 
     def check_statuses(self):
+        # Long-running instances prune once a day, not only at startup.
+        if self._last_prune is None or datetime.now() - self._last_prune > timedelta(
+            days=1
+        ):
+            self._prune_databases()
         for plug in self._settings.get(["arrSmartplugs"]):
             self._plugin_manager.send_plugin_message(
                 self._identifier, self.check_status(plug["ip"], plug["idx"])
@@ -853,8 +921,7 @@ class tasmotaPlugin(
                 self._tasmota_logger.debug(
                     "%s index %s response: %s" % (plugip, plugidx, response)
                 )
-                # chk = response["POWER%s" % plugidx]
-                chk = self.lookup(response, *["StatusSTS", "POWER" + plugidx])
+                chk = self._power_state(response.get("StatusSTS") or {}, plugidx)
                 if chk is None:
                     chk = "UNKNOWN"
                 # Status 0 already carries the brightness; lights with several
@@ -1060,6 +1127,19 @@ class tasmotaPlugin(
             self.turn_on("{ip}".format(**data), "{idx}".format(**data))
         # return flask.jsonify(self.check_status("{ip}".format(**data), "{idx}".format(**data)))
         elif command == "turnOff":
+            # Manual power off can be disabled per device; enforced here too, not
+            # only in the UI. Automation calls turn_off directly and still works.
+            plug = self.plug_search(
+                self._settings.get(["arrSmartplugs"]),
+                "ip",
+                "{ip}".format(**data),
+                "idx",
+                "{idx}".format(**data),
+            )
+            if plug is not None and plug.get("hide_off"):
+                return flask.make_response(
+                    "Manual power off is disabled for this device", 403
+                )
             self.turn_off("{ip}".format(**data), "{idx}".format(**data))
         # return flask.jsonify(self.check_status("{ip}".format(**data), "{idx}".format(**data)))
         elif command == "setDimmer":
@@ -1537,7 +1617,9 @@ class tasmotaPlugin(
             highest_temp = 0
             heaters_above_waittemp = []
             for heater, entry in heaters.items():
-                if not heater.startswith("tool") or heater in ignored_heaters:
+                # All heaters count, as the setting's tooltip says; anything the
+                # user does not want to wait for goes into idleIgnoreHeaters.
+                if heater in ignored_heaters:
                     continue
 
                 actual = entry.get("actual")
@@ -1611,6 +1693,198 @@ class tasmotaPlugin(
         if keys:
             return self.lookup(dic.get(key, {}), *keys)
         return dic.get(key)
+
+    ##~~ Database maintenance
+
+    def _db_targets(self):
+        return (
+            (self.energy_db_path, "energy_data"),
+            (self.sensor_db_path, "sensor_data"),
+        )
+
+    def _create_db_indexes(self):
+        """Index the timestamp range the graph query filters on."""
+        for db_path, table in self._db_targets():
+            if not os.path.exists(db_path):
+                continue
+            try:
+                db = sqlite3.connect(db_path)
+                try:
+                    db.execute(
+                        "CREATE INDEX IF NOT EXISTS idx_%s_timestamp ON %s(timestamp)"
+                        % (table, table)
+                    )
+                    db.commit()
+                finally:
+                    db.close()
+            except sqlite3.Error as e:
+                self._tasmota_logger.warning(
+                    "could not create index on %s: %s" % (table, e)
+                )
+
+    def _prune_databases(self):
+        """Delete readings older than the configured retention; 0 keeps all."""
+        self._last_prune = datetime.now()
+        try:
+            retention_days = int(self._settings.get_int(["data_retention_days"]) or 0)
+        except (TypeError, ValueError):
+            retention_days = 0
+        if retention_days <= 0:
+            return
+        cutoff = (datetime.today() - timedelta(days=retention_days)).isoformat(" ")
+        for db_path, table in self._db_targets():
+            if not os.path.exists(db_path):
+                continue
+            try:
+                db = sqlite3.connect(db_path)
+                try:
+                    removed = db.execute(
+                        "DELETE FROM %s WHERE timestamp < ?" % table, [cutoff]
+                    ).rowcount
+                    db.commit()
+                finally:
+                    db.close()
+                if removed > 0:
+                    self._tasmota_logger.info(
+                        "pruned %s rows older than %s from %s" % (removed, cutoff, table)
+                    )
+            except sqlite3.Error as e:
+                self._tasmota_logger.warning("could not prune %s: %s" % (table, e))
+
+    ##~~ Keepalive
+
+    def _restart_keepalive_timer(self):
+        """
+        (Re)start the keepalive timer from the settings. It sends a command to
+        the selected devices, so a watchdog rule on the device can cut power when
+        OctoPrint stops checking in.
+        """
+        if self.keepalive_timer is not None:
+            self.keepalive_timer.cancel()
+            self.keepalive_timer = None
+        if not self._settings.get_boolean(["keepalive_enabled"]):
+            return
+        try:
+            interval = float(self._settings.get_float(["keepalive_interval"]))
+        except (TypeError, ValueError):
+            interval = 0
+        if interval <= 0:
+            self._tasmota_logger.warning(
+                "keepalive enabled but the interval is not positive, not starting"
+            )
+            return
+        self.keepalive_timer = RepeatedTimer(interval * 60, self._send_keepalive)
+        self.keepalive_timer.start()
+        self._tasmota_logger.debug("keepalive every %s minute(s)" % interval)
+
+    def _send_keepalive(self):
+        command = self._settings.get(["keepalive_command"])
+        if not command:
+            return
+        if (
+            self._settings.get_boolean(["keepalive_only_while_printing"])
+            and not self._printer.is_printing()
+        ):
+            return
+        for plug in self._settings.get(["arrSmartplugs"]):
+            if not plug.get("keepalive"):
+                continue
+            try:
+                requests.get(
+                    "http://{}/cm".format(plug["ip"]),
+                    params={
+                        "user": plug["username"],
+                        "password": plug["password"],
+                        "cmnd": command,
+                    },
+                    timeout=self._settings.get_int(["request_timeout"]),
+                )
+                self._tasmota_logger.debug("keepalive sent to %s" % plug["ip"])
+            except Exception as e:
+                self._log_connection_error(plug["ip"], e)
+
+    def _power_off_for_event(self, event, plug_flag):
+        """
+        Power off every device that opted into this event. With
+        event_off_wait_for_heaters the power off waits in a background thread
+        until the heaters have cooled down; thermal runaway never waits.
+        """
+        plugs = [p for p in self._settings.get(["arrSmartplugs"]) if p.get(plug_flag)]
+        if not plugs:
+            return
+
+        def power_off():
+            for plug in plugs:
+                self._tasmota_logger.debug(
+                    "powering off %s:%s due to %s event."
+                    % (plug["ip"], plug["idx"], event)
+                )
+                self.turn_off(plug["ip"], plug["idx"])
+
+        if not self._settings.get_boolean(["event_off_wait_for_heaters"]):
+            power_off()
+            return
+
+        def wait_then_power_off():
+            try:
+                if self._wait_for_heaters():
+                    power_off()
+                else:
+                    self._tasmota_logger.debug("cool down aborted, power stays on.")
+            except Exception:
+                # Never leave the power on because of an error while waiting.
+                self._tasmota_logger.error(
+                    "error while waiting for heaters, powering off anyway.",
+                    exc_info=self._tasmota_logger.isEnabledFor(logging.DEBUG),
+                )
+                power_off()
+
+        thread = threading.Thread(target=wait_then_power_off, daemon=True)
+        thread.start()
+
+    def _power_state(self, response, idx):
+        """
+        Relay state from a Tasmota reply. Single-relay devices answer with a plain
+        "POWER", also to "Power1" commands, and never match a blank index.
+        """
+        state = response.get("POWER%s" % idx)
+        if state is None and idx in ("", "1"):
+            state = response.get("POWER")
+        return state
+
+    def _plug_key(self, plug):
+        return "%s:%s" % (plug["ip"], plug["idx"])
+
+    def _energy_total(self, plug):
+        """Current kWh meter reading of a device, or None if it reports none."""
+        status = self.check_status(plug["ip"], plug["idx"])
+        total = self.deep_get(status, ["energy_data", "Total"], default=None)
+        try:
+            return None if total is None else float(total)
+        except (TypeError, ValueError):
+            return None
+
+    def _print_energy_used(self):
+        """
+        kWh used since the print started. Tasmota's Total is a cumulative meter,
+        so the difference per device is the energy; devices without a reading at
+        either end, or whose meter was reset during the print, are skipped.
+        """
+        used_total = 0.0
+        for plug in self._settings.get(["arrSmartplugs"]):
+            key = self._plug_key(plug)
+            if key not in self.print_job_power_start:
+                continue
+            total = self._energy_total(plug)
+            if total is None:
+                continue
+            used = total - self.print_job_power_start[key]
+            if used < 0:
+                self._tasmota_logger.debug("energy counter for %s went backwards" % key)
+                continue
+            self._tasmota_logger.debug("%s used %s kWh" % (key, used))
+            used_total += used
+        return used_total
 
     def plug_search(self, list, key1, value1, key2, value2):
         for item in list:

@@ -834,6 +834,82 @@ $(function () {
         self.onTabChange = function (current, previous) {
             if (current === "#tab_plugin_tasmota") {
                 self.plotEnergyData();
+                self.startGraphRefresh();
+            } else if (previous === "#tab_plugin_tasmota") {
+                self.stopGraphRefresh();
+            }
+        };
+
+        self.graph_refresh_timer = undefined;
+
+        /**
+         * Length of the selected graph range in minutes.
+         *
+         * @returns {number|undefined} Minutes, or undefined for an invalid range.
+         */
+        self.graphWindowMinutes = function () {
+            var start = moment(self.graph_start_date());
+            var end = moment(self.graph_end_date());
+            if (!start.isValid() || !end.isValid()) {
+                return undefined;
+            }
+            var minutes = end.diff(start, "minutes");
+            return minutes > 0 ? minutes : undefined;
+        };
+
+        /**
+         * Redraw the graph. A range that ends "now" moves along; a range picked
+         * by hand in the past is left as it is.
+         */
+        self.refreshGraph = function () {
+            if (self.processing_api_request()) {
+                return;
+            }
+            var window_minutes = self.graphWindowMinutes();
+            if (
+                window_minutes !== undefined &&
+                moment().diff(moment(self.graph_end_date()), "minutes") <=
+                    2 * self.graphRefreshMinutes()
+            ) {
+                self.graph_end_date(moment().format("YYYY-MM-DDTHH:mm"));
+                self.graph_start_date(
+                    moment()
+                        .subtract(window_minutes, "minutes")
+                        .format("YYYY-MM-DDTHH:mm")
+                );
+            }
+            self.plotEnergyData();
+        };
+
+        /**
+         * Refresh interval of the open graph: the polling interval, as new
+         * readings only arrive with polling.
+         *
+         * @returns {number} Minutes, or 0 when polling is off.
+         */
+        self.graphRefreshMinutes = function () {
+            var tasmota = self.settings.settings.plugins.tasmota;
+            var interval = parseFloat(tasmota.polling_interval());
+            return tasmota.polling_enabled() && interval > 0 ? interval : 0;
+        };
+
+        /** Start redrawing the open graph at the polling interval. */
+        self.startGraphRefresh = function () {
+            self.stopGraphRefresh();
+            var minutes = self.graphRefreshMinutes();
+            if (minutes > 0) {
+                self.graph_refresh_timer = setInterval(
+                    self.refreshGraph,
+                    minutes * 60 * 1000
+                );
+            }
+        };
+
+        /** Stop redrawing the graph, e.g. when its tab is closed. */
+        self.stopGraphRefresh = function () {
+            if (self.graph_refresh_timer !== undefined) {
+                clearInterval(self.graph_refresh_timer);
+                self.graph_refresh_timer = undefined;
             }
         };
 
@@ -874,6 +950,10 @@ $(function () {
                 automaticShutdownEnabled: ko.observable(false),
                 event_on_error: ko.observable(false),
                 event_on_disconnect: ko.observable(false),
+                event_on_shutdown: ko.observable(false),
+                hide_off: ko.observable(false),
+                confirm_off: ko.observable(false),
+                keepalive: ko.observable(false),
                 event_on_upload: ko.observable(false),
                 event_on_connecting: ko.observable(false),
                 is_led: ko.observable(false),
@@ -1106,14 +1186,22 @@ $(function () {
                     self.processing.remove(data.ip);
                     console.log("currentState", error);
                 }
-                if (["on", "off"].indexOf(data.currentState) === -1) {
+                // Sensor-only devices have no relay, so an unknown power state is
+                // expected there and must not raise an error on every poll.
+                var sensor_only =
+                    !!ko.utils.unwrapObservable(plug.is_sensor_only) ||
+                    !!(
+                        ko.utils.unwrapObservable(plug.sensor_identifier) &&
+                        data.sensor_data
+                    );
+                if (["on", "off"].indexOf(data.currentState) === -1 && !sensor_only) {
                     new PNotify({
                         title: gettext("Tasmota Error"),
                         text: _.sprintf(
                             gettext(
                                 "Status %(state)s for %(ip)s. Double check the IP address or hostname in the Tasmota settings."
                             ),
-                            {state: plug.currentState(), ip: plug.ip()}
+                            {state: _.escape(data.currentState), ip: _.escape(data.ip)}
                         ),
                         type: "error",
                         hide: true
@@ -1150,8 +1238,13 @@ $(function () {
             ) {
                 return;
             }
+            var state = self.arrSmartplugsStates.get(data.ip() + "_" + data.idx())();
+            // No spinner for a manual power off that is disabled for this device
+            if (state === "on" && ko.utils.unwrapObservable(data.hide_off)) {
+                return;
+            }
             self.processing.push(data.ip());
-            switch (self.arrSmartplugsStates.get(data.ip() + "_" + data.idx())()) {
+            switch (state) {
                 case "on":
                     self.turnOff(data);
                     break;
@@ -1261,10 +1354,15 @@ $(function () {
          * @param {Object} data - Device.
          */
         self.turnOff = function (data) {
-            if (
-                (data.displayWarning() || (self.isPrinting() && data.warnPrinting())) &&
-                !$("#TasmotaWarning").is(":visible")
-            ) {
+            if (ko.utils.unwrapObservable(data.hide_off)) {
+                self.processing.remove(data.ip());
+                return;
+            }
+            var needs_confirmation =
+                data.displayWarning() ||
+                ko.utils.unwrapObservable(data.confirm_off) ||
+                (self.isPrinting() && data.warnPrinting());
+            if (needs_confirmation && !$("#TasmotaWarning").is(":visible")) {
                 self.selectedPlug(data);
                 $("#TasmotaWarning").modal("show");
             } else {
