@@ -1106,14 +1106,22 @@ $(function () {
                     self.processing.remove(data.ip);
                     console.log("currentState", error);
                 }
-                if (["on", "off"].indexOf(data.currentState) === -1) {
+                // Sensor-only devices have no relay, so an unknown power state is
+                // expected there and must not raise an error on every poll.
+                var sensor_only =
+                    !!ko.utils.unwrapObservable(plug.is_sensor_only) ||
+                    !!(
+                        ko.utils.unwrapObservable(plug.sensor_identifier) &&
+                        data.sensor_data
+                    );
+                if (["on", "off"].indexOf(data.currentState) === -1 && !sensor_only) {
                     new PNotify({
                         title: gettext("Tasmota Error"),
                         text: _.sprintf(
                             gettext(
                                 "Status %(state)s for %(ip)s. Double check the IP address or hostname in the Tasmota settings."
                             ),
-                            {state: plug.currentState(), ip: plug.ip()}
+                            {state: _.escape(data.currentState), ip: _.escape(data.ip)}
                         ),
                         type: "error",
                         hide: true
