@@ -256,6 +256,8 @@ class tasmotaPlugin(
             "event_on_disconnect_monitoring": False,
             "event_on_connecting_monitoring": False,
             "event_on_shutdown_monitoring": False,
+            # cool down before an error/disconnect power off, against heat creep
+            "event_off_wait_for_heaters": False,
             "arrSmartplugs": [],
             "abortTimeout": 30,
             "powerOffWhenIdle": False,
@@ -495,13 +497,7 @@ class tasmotaPlugin(
             ["event_on_error_monitoring"]
         ):
             self._tasmota_logger.debug("powering off due to %s event." % event)
-            for plug in self._settings.get(["arrSmartplugs"]):
-                if plug["event_on_error"] == True:
-                    self._tasmota_logger.debug(
-                        "powering off %s:%s due to %s event."
-                        % (plug["ip"], plug["idx"], event)
-                    )
-                    self.turn_off(plug["ip"], plug["idx"])
+            self._power_off_for_event(event, "event_on_error")
 
         if (
             event == Events.CONNECTING
@@ -522,13 +518,7 @@ class tasmotaPlugin(
             ["event_on_disconnect_monitoring"]
         ):
             self._tasmota_logger.debug("powering off due to %s event." % event)
-            for plug in self._settings.get(["arrSmartplugs"]):
-                if plug["event_on_disconnect"] == True:
-                    self._tasmota_logger.debug(
-                        "powering off %s:%s due to %s event."
-                        % (plug["ip"], plug["idx"], event)
-                    )
-                    self.turn_off(plug["ip"], plug["idx"])
+            self._power_off_for_event(event, "event_on_disconnect")
 
         # Shutdown Event
         if event == Events.SHUTDOWN and self._settings.get_boolean(
@@ -1664,6 +1654,45 @@ class tasmotaPlugin(
         if keys:
             return self.lookup(dic.get(key, {}), *keys)
         return dic.get(key)
+
+    def _power_off_for_event(self, event, plug_flag):
+        """
+        Power off every device that opted into this event. With
+        event_off_wait_for_heaters the power off waits in a background thread
+        until the heaters have cooled down; thermal runaway never waits.
+        """
+        plugs = [p for p in self._settings.get(["arrSmartplugs"]) if p.get(plug_flag)]
+        if not plugs:
+            return
+
+        def power_off():
+            for plug in plugs:
+                self._tasmota_logger.debug(
+                    "powering off %s:%s due to %s event."
+                    % (plug["ip"], plug["idx"], event)
+                )
+                self.turn_off(plug["ip"], plug["idx"])
+
+        if not self._settings.get_boolean(["event_off_wait_for_heaters"]):
+            power_off()
+            return
+
+        def wait_then_power_off():
+            try:
+                if self._wait_for_heaters():
+                    power_off()
+                else:
+                    self._tasmota_logger.debug("cool down aborted, power stays on.")
+            except Exception:
+                # Never leave the power on because of an error while waiting.
+                self._tasmota_logger.error(
+                    "error while waiting for heaters, powering off anyway.",
+                    exc_info=self._tasmota_logger.isEnabledFor(logging.DEBUG),
+                )
+                power_off()
+
+        thread = threading.Thread(target=wait_then_power_off, daemon=True)
+        thread.start()
 
     def _power_state(self, response, idx):
         """
