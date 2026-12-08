@@ -68,6 +68,7 @@ in the **Tasmota Editor**.
 | LED                            | The device drives an LED or WS2812 strip; enter the brightness in percent.                  |
 | On / Off / Unknown Color       | Colour of the navbar icon per state.                                                        |
 | Icon Class                     | A [Font Awesome](https://fontawesome.com/icons?d=gallery&m=free) icon class.                |
+| Dimmer                         | Single-channel dimmable light: adds a brightness slider next to the navbar button.          |
 
 ### Automation
 

@@ -18,11 +18,16 @@ Each device gets an icon in the navbar, coloured by its state (on, off, unknown)
 switch the device; with **Warning Prompt** on, the plugin asks first, and with **Warn While
 Printing** also during a print.
 
+Devices marked as **Dimmer** get a small arrow next to their icon. It opens a slider that sets
+the brightness from 1 to 100 % (Tasmota's `Dimmer` command); the value is sent when the slider
+is released and is also shown in the icon's tooltip. Lights with several separately dimmable
+channels are not supported.
+
 ## How it works
 
 ```mermaid
 flowchart LR
-    ui["Navbar buttons<br/>and settings"] -- "turnOn / turnOff" --> plugin["Tasmota plugin"]
+    ui["Navbar buttons<br/>and settings"] -- "turnOn / turnOff<br/>setDimmer" --> plugin["Tasmota plugin"]
     events["OctoPrint events<br/>connect · upload · error<br/>disconnect · print done"] --> plugin
     gcode["G-code<br/>M80 / M81"] --> plugin
     temps["Temperatures"] -- "thermal runaway" --> plugin

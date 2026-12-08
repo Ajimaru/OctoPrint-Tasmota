@@ -529,7 +529,15 @@
                                                                                          data-bind="value: icon, iconpicker: icon,iconpickerOptions: {hideOnSelect: true, collision: true}" />
                     </div>
                 </div>
-                <div class="span1"></div>
+                <div class="span1">
+                    <div class="controls"
+                         data-toggle="tooltip"
+                         data-bind="tooltip: {container: '#TasmotaEditor'}"
+                         title="{{ _('Single-channel dimmable light: adds a brightness slider (Tasmota Dimmer command) next to the navbar button.') }}">
+                        <label class="control-label">{{ _("Dimmer") }}</label>
+                        <input type="checkbox" data-bind="checked: is_dimmable" />
+                    </div>
+                </div>
             </div>
             <div class="row-fluid">
                 <div class="span2">

@@ -4,6 +4,8 @@ import sqlite3
 import threading
 import time
 from datetime import datetime, timedelta
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
 
 import flask
 import octoprint.plugin
@@ -300,7 +302,7 @@ class tasmotaPlugin(
                 self.poll_status.start()
 
     def get_settings_version(self):
-        return 12
+        return 13
 
     def on_settings_migrate(self, target, current=None):
         if current is None:
@@ -308,7 +310,7 @@ class tasmotaPlugin(
             # before OctoPrint wrote the version. Plugs that already carry the newest
             # field were saved by this version and are kept.
             plugs = self._settings.get(["arrSmartplugs"]) or []
-            if all("is_sensor_only" in plug for plug in plugs):
+            if all("is_dimmable" in plug for plug in plugs):
                 return
             current = 0
         if current < 6:
@@ -359,6 +361,13 @@ class tasmotaPlugin(
             arrSmartplugs_new = []
             for plug in self._settings.get(["arrSmartplugs"]):
                 plug["is_sensor_only"] = False
+                arrSmartplugs_new.append(plug)
+            self._settings.set(["arrSmartplugs"], arrSmartplugs_new)
+        if current < 13:
+            # Brightness slider for dimmable lights, off by default
+            arrSmartplugs_new = []
+            for plug in self._settings.get(["arrSmartplugs"]):
+                plug["is_dimmable"] = False
                 arrSmartplugs_new.append(plug)
             self._settings.set(["arrSmartplugs"], arrSmartplugs_new)
 
@@ -822,6 +831,13 @@ class tasmotaPlugin(
                 chk = self.lookup(response, *["StatusSTS", "POWER" + plugidx])
                 if chk is None:
                     chk = "UNKNOWN"
+                # Status 0 already carries the brightness; lights with several
+                # separately dimmable channels are not covered.
+                dimmer = (
+                    self.lookup(response, *["StatusSTS", "Dimmer"])
+                    if plug.get("is_dimmable")
+                    else None
+                )
                 energy_data = self.lookup(response, *["StatusSNS", "ENERGY"])
                 if energy_data is not None:
                     today = datetime.today()
@@ -894,6 +910,7 @@ class tasmotaPlugin(
                 chk = "UNKNOWN"
                 energy_data = None
                 sensor_data = None
+                dimmer = None
 
             self._tasmota_logger.debug("%s index %s is %s" % (plugip, plugidx, chk))
             if chk.upper() in ["ON", "1"]:
@@ -933,8 +950,45 @@ class tasmotaPlugin(
                     "sensor_data": sensor_data,
                 }
 
+            if dimmer is not None:
+                response["dimmer"] = dimmer
             self._plugin_manager.send_plugin_message(self._identifier, response)
             return response
+
+    def set_dimmer(self, plugip, plugidx, value):
+        """
+        Set the brightness (0-100) of a dimmable plug and return its fresh status,
+        or None if the plug is unknown or not dimmable. 0 is sent as Power off:
+        "Dimmer 0" would be stored, and the next power on would stay dark.
+        """
+        plug = self.plug_search(
+            self._settings.get(["arrSmartplugs"]), "ip", plugip, "idx", plugidx
+        )
+        if plug is None or not plug.get("is_dimmable"):
+            return None
+        self._tasmota_logger.debug(
+            "Setting dimmer of %s index %s to %s." % (plugip, plugidx, value)
+        )
+        command = (
+            "Dimmer {}".format(value) if value > 0 else "Power{} off".format(plugidx)
+        )
+        try:
+            requests.get(
+                "http://{}/cm".format(plugip),
+                params={
+                    "user": plug["username"],
+                    "password": plug["password"],
+                    "cmnd": command,
+                },
+                timeout=self._settings.get_int(["request_timeout"]),
+            )
+        except Exception as e:
+            # Only the type: the request URL in the message carries the password.
+            self._tasmota_logger.warning(
+                "Could not set dimmer of %s index %s: %s"
+                % (plugip, plugidx, type(e).__name__)
+            )
+        return self.check_status(plugip, plugidx)
 
     def checkSetOption26(self, plugip, username, password):
         webresponse = requests.get(
@@ -960,6 +1014,7 @@ class tasmotaPlugin(
         return {
             "turnOn": ["ip", "idx"],
             "turnOff": ["ip", "idx"],
+            "setDimmer": ["ip", "idx", "value"],
             "checkSetOption26": ["ip", "username", "password"],
             "setSetOption26": ["ip", "username", "password"],
             "enableAutomaticShutdown": [],
@@ -984,6 +1039,19 @@ class tasmotaPlugin(
         elif command == "turnOff":
             self.turn_off("{ip}".format(**data), "{idx}".format(**data))
         # return flask.jsonify(self.check_status("{ip}".format(**data), "{idx}".format(**data)))
+        elif command == "setDimmer":
+            try:
+                value = int(data["value"])
+            except (TypeError, ValueError):
+                value = None
+            if value is None or not 0 <= value <= 100:
+                return flask.make_response(
+                    "Dimmer value must be a number from 0 to 100", 400
+                )
+            result = self.set_dimmer("{ip}".format(**data), "{idx}".format(**data), value)
+            if result is None:
+                return flask.make_response("Device is not configured as dimmable", 400)
+            return flask.jsonify(result)
         elif command == "checkSetOption26":
             response = self.checkSetOption26(
                 "{ip}".format(**data),
@@ -1598,6 +1666,12 @@ class tasmotaPlugin(
 
 __plugin_name__ = "Tasmota"
 __plugin_pythoncompat__ = ">=3.9,<3.16"
+
+# The version lives only in pyproject.toml; read it from the package metadata.
+try:
+    __plugin_version__ = _pkg_version("OctoPrint-Tasmota")
+except PackageNotFoundError:
+    __plugin_version__ = "0.0.0+unknown"
 
 
 def __plugin_load__():

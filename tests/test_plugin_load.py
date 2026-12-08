@@ -45,3 +45,9 @@ def test_update_check_offers_pre_releases_on_their_own_channel():
 
 def test_python_range_matches_octoprint():
     assert octoprint_tasmota.__plugin_pythoncompat__ == ">=3.9,<3.16"
+
+
+def test_plugin_version_comes_from_the_package_metadata():
+    from importlib.metadata import version
+
+    assert octoprint_tasmota.__plugin_version__ == version("OctoPrint-Tasmota")
