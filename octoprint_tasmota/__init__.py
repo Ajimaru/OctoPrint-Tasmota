@@ -86,6 +86,18 @@ _URL_PASSWORD = re.compile(r"(password=)([^&\s'\"]*)", re.IGNORECASE)
 _DICT_PASSWORD = re.compile(r"""(['"]password['"]\s*:\s*)(['"])(.*?)\2""", re.IGNORECASE)
 
 
+# OctoPrint's printer states of a print, from its start to its end.
+PRINTING_STATES = (
+    "STARTING",
+    "PRINTING",
+    "PAUSING",
+    "PAUSED",
+    "RESUMING",
+    "FINISHING",
+    "CANCELLING",
+)
+
+
 def redact_credentials(text):
     """Replace device passwords in a log text by one * per character."""
     text = _URL_PASSWORD.sub(
@@ -153,6 +165,7 @@ class tasmotaPlugin(
         self._idleTimer = None
         self._autostart_file = None
         self.print_job_started = False
+        self._printer_was_idle = False
         self._storage_interface = None
 
     ##~~ StartupPlugin mixin
@@ -631,8 +644,19 @@ class tasmotaPlugin(
                                 else:
                                     self._autostart_file = payload.get("path")
 
-        # Print Started Event
-        if event == Events.PRINT_STARTED and self._settings.get_float(["cost_rate"]) > 0:
+        if event == Events.PRINTER_STATE_CHANGED:
+            if (payload or {}).get("state_id") not in PRINTING_STATES:
+                self._printer_was_idle = True
+
+        # Print Started Event. Some connectors report a resumed print as started again;
+        # unless the printer was idle in between, its energy counts from the real start.
+        goes_on = self.print_job_started and not self._printer_was_idle
+        if (
+            event == Events.PRINT_STARTED
+            and not goes_on
+            and self._settings.get_float(["cost_rate"]) > 0
+        ):
+            self._printer_was_idle = False
             self.print_job_started = True
             self._tasmota_logger.debug(payload.get("path", None))
             if self.thermal_runaway_triggered:

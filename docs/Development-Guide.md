@@ -62,6 +62,8 @@ Hooks the plugin registers:
 
 Events drive the automation: `Connecting`, `Connected`, `Disconnected`, `Error`, `Upload`,
 `PrintStarted`, `PrintDone`, `PrintCancelled`, `Shutdown` and the timelapse rendering events.
+`PrinterStateChanged` tells a resumed print from a new one, as some connectors report both as
+`PrintStarted`: the energy cost counts from the real start.
 Besides polling, the plugin runs a keepalive timer when enabled; both stop on shutdown. The
 energy and sensor databases get a `timestamp` index at startup and are pruned by the optional
 retention period.
