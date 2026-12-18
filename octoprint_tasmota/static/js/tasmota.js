@@ -1,10 +1,16 @@
-/*
- * View model for OctoPrint-Tasmota
+/**
+ * View model for OctoPrint-Tasmota: navbar buttons, device editor, energy graph and
+ * automatic power off.
  *
  * Author: jneilliii
  * License: AGPLv3
  */
 $(function () {
+    /**
+     * View model behind the navbar buttons, the Tasmota tab and the settings.
+     *
+     * @param {Array} parameters - Injected settings, login state, files and access view models.
+     */
     function tasmotaViewModel(parameters) {
         var self = this;
 
@@ -17,16 +23,31 @@ $(function () {
         self.arrSmartplugsTooltips = ko.observableDictionary({});
         self.arrSmartplugsStates = ko.observableDictionary({});
         self.arrSmartplugsLEDColors = ko.observableDictionary({});
+        self.arrSmartplugsDimmer = ko.observableDictionary({});
         self.isPrinting = ko.observable(false);
         self.processing_api_request = ko.observable(false);
+        /**
+         * @param {Object} data - Device.
+         * @returns {string} The `M80` command that powers this device on.
+         */
         self.gcodeOnString = function (data) {
             return "M80 " + data.ip() + " " + data.idx();
         };
+        /**
+         * @param {Object} data - Device.
+         * @returns {string} The `M81` command that powers this device off.
+         */
         self.gcodeOffString = function (data) {
             return "M81 " + data.ip() + " " + data.idx();
         };
         self.selectedPlug = ko.observable();
         self.processing = ko.observableArray([]);
+        /**
+         * Icon colour for the device's current state.
+         *
+         * @param {Object} data - Device.
+         * @returns {string} On, off or unknown colour.
+         */
         self.get_color = function (data) {
             switch (self.arrSmartplugsStates.get(data.ip() + "_" + data.idx())()) {
                 case "on":
@@ -59,12 +80,35 @@ $(function () {
             return self.filteredSmartplugs().length > 0 && self.show_ui_elements();
         });
 
+        /**
+         * Confirmation dialog text: the plug and its current state.
+         *
+         * @param {Object} plug - The selected plug.
+         * @returns {string} The localized sentence.
+         */
+        self.plugStateText = function (plug) {
+            // New devices from addPlug() have no label yet.
+            if (!plug || typeof plug.label !== "function") {
+                return "";
+            }
+            return _.sprintf(gettext("%(plug)s is currently %(state)s."), {
+                plug: plug.label() + " (" + plug.ip() + ")",
+                state: self.arrSmartplugsStates.get(plug.ip() + "_" + plug.idx())()
+            });
+        };
+
         self.toggleShutdownTitle = ko.pureComputed(function () {
             return self.automaticShutdownEnabled()
-                ? "Disable Automatic Power Off"
-                : "Enable Automatic Power Off";
+                ? gettext("Disable Automatic Power Off")
+                : gettext("Enable Automatic Power Off");
         });
 
+        /**
+         * Extend the file list's details with model size, filament and the estimated power cost.
+         *
+         * @param {Object} data - File entry.
+         * @returns {string} HTML for the details popover.
+         */
         self.filesViewModel.getAdditionalData = function (data) {
             var output = "";
             if (data["gcodeAnalysis"]) {
@@ -160,7 +204,7 @@ $(function () {
                 confirm: true,
                 buttons: [
                     {
-                        text: "Cancel Power Off",
+                        text: gettext("Cancel Power Off"),
                         addClass: "btn-block btn-danger",
                         promptTrigger: true,
                         click: function (notice, value) {
@@ -179,6 +223,7 @@ $(function () {
             }
         };
 
+        /** Tell the server to switch power off on idle on or off, following the toggle. */
         self.onAutomaticShutdownEvent = function () {
             if (self.automaticShutdownEnabled()) {
                 $.ajax({
@@ -205,6 +250,7 @@ $(function () {
 
         self.automaticShutdownEnabled.subscribe(self.onAutomaticShutdownEvent, self);
 
+        /** Toggle power off on idle from the sidebar button. */
         self.onToggleAutomaticShutdown = function (data) {
             if (self.automaticShutdownEnabled()) {
                 self.automaticShutdownEnabled(false);
@@ -213,6 +259,11 @@ $(function () {
             }
         };
 
+        /**
+         * Close the power-off countdown and ask the server to cancel it.
+         *
+         * @param {*} abortShutdownValue - Value passed by the countdown notice.
+         */
         self.abortShutdown = function (abortShutdownValue) {
             self.timeoutPopup.remove();
             self.timeoutPopup = undefined;
@@ -232,6 +283,7 @@ $(function () {
         );
         self.graph_end_date = ko.observable(moment().format("YYYY-MM-DDTHH:mm"));
 
+        /** OctoPrint callback: load the device list from the settings. */
         self.onBeforeBinding = function () {
             self.arrSmartplugs(self.settings.settings.plugins.tasmota.arrSmartplugs());
             $("li#tab_plugin_tasmota_link a").attr(
@@ -240,15 +292,22 @@ $(function () {
             );
         };
 
+        /** OctoPrint callback: check the state of every device. */
         self.onAllBound = function () {
             self.checkStatuses();
         };
 
+        /** OctoPrint event: reload the settings and the device list after a save. */
         self.onEventSettingsUpdated = function (payload) {
             self.settings.requestData();
             self.arrSmartplugs(self.settings.settings.plugins.tasmota.arrSmartplugs());
         };
 
+        /**
+         * OctoPrint event: remember whether a print is running, for the power-off warning.
+         *
+         * @param {Object} payload - Event payload with `state_id`.
+         */
         self.onEventPrinterStateChanged = function (payload) {
             if (payload.state_id == "PRINTING" || payload.state_id == "PAUSED") {
                 self.isPrinting(true);
@@ -257,6 +316,9 @@ $(function () {
             }
         };
 
+        /**
+         * @returns {string} The browser's default background colour.
+         */
         self.getDefaultBackground = function () {
             // have to add to the document in order to use getComputedStyle
             var div = document.createElement("div");
@@ -266,6 +328,12 @@ $(function () {
             return bg;
         };
 
+        /**
+         * Find the background colour an element effectively shows, so the graph matches the theme.
+         *
+         * @param {Element} el - Element to inspect.
+         * @returns {string} CSS colour.
+         */
         self.getInheritedBackgroundColor = function (el) {
             // get default style for current browser
             if (!self.defaultStyle) {
@@ -285,6 +353,24 @@ $(function () {
             return self.getInheritedBackgroundColor(el.parentElement);
         };
 
+        /**
+         * Split a comma-joined series from the API into plot values.
+         * @param {?string} csv - Values joined by commas; empty entries are missing readings.
+         * @returns {?Array} The values with missing readings as null (a gap in the plot),
+         *     or null when the whole series is missing.
+         */
+        self.splitSeries = function (csv) {
+            if (csv === null || csv === undefined) {
+                return null;
+            }
+            return String(csv)
+                .split(",")
+                .map(function (value) {
+                    return value === "" ? null : value;
+                });
+        };
+
+        /** Load energy and sensor data for the selected time range and draw the Plotly graph. */
         self.plotEnergyData = function () {
             if (!self.show_ui_elements()) {
                 return;
@@ -297,10 +383,25 @@ $(function () {
                     end_date: self.graph_end_date().replace("T", " ")
                 }
             })
+                // Registered first: a throwing .done would skip later callbacks.
+                .always(function () {
+                    self.processing_api_request(false);
+                })
                 .done(function (data) {
                     //update plotly graph here.
-                    var energy_labels = [0, 0, "Current", "Power", "Total"];
-                    var sensor_labels = [0, 0, "Temperature", "Humidity"];
+                    var energy_labels = [
+                        0,
+                        0,
+                        gettext("Current"),
+                        gettext("Power"),
+                        gettext("Total")
+                    ];
+                    var sensor_labels = [
+                        0,
+                        0,
+                        gettext("Temperature"),
+                        gettext("Humidity")
+                    ];
                     var traces = [];
 
                     var inherited_bg_color = self.getInheritedBackgroundColor(
@@ -353,7 +454,7 @@ $(function () {
                         },
                         yaxis: {
                             automargin: true,
-                            title: {text: "No Data"},
+                            title: {text: gettext("No Data")},
                             hoverformat: ".3f",
                             anchor: "x",
                             tickangle: -45,
@@ -389,7 +490,7 @@ $(function () {
 
                     if (data.sensor_data.length > 0 && data.energy_data.length == 0) {
                         // sensor data only
-                        layout.yaxis.title.text = "Temperature";
+                        layout.yaxis.title.text = gettext("Temperature");
                         layout["xaxis2"] = {
                             automargin: true,
                             anchor: "y2",
@@ -401,7 +502,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: "Humidity"},
+                            title: {text: gettext("Humidity")},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -417,7 +518,7 @@ $(function () {
                         data.energy_data.length > 0
                     ) {
                         // power data only
-                        layout.yaxis.title.text = "Total";
+                        layout.yaxis.title.text = gettext("Total");
                         layout["xaxis2"] = {
                             anchor: "y2",
                             mirror: true,
@@ -428,7 +529,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: "Current"},
+                            title: {text: gettext("Current")},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -449,7 +550,7 @@ $(function () {
                         };
                         layout["yaxis3"] = {
                             automargin: true,
-                            title: {text: "Power"},
+                            title: {text: gettext("Power")},
                             hoverformat: ".3f",
                             anchor: "x3",
                             tickangle: -45,
@@ -471,7 +572,7 @@ $(function () {
                         };
                         layout["yaxis4"] = {
                             automargin: true,
-                            title: {text: "Cost"},
+                            title: {text: gettext("Cost")},
                             hoverformat: ".3f",
                             anchor: "x4",
                             tickangle: -45,
@@ -487,7 +588,7 @@ $(function () {
                         data.energy_data.length > 0
                     ) {
                         // sensor and power data
-                        layout.yaxis.title.text = "Total";
+                        layout.yaxis.title.text = gettext("Total");
                         layout["xaxis2"] = {
                             anchor: "y2",
                             mirror: true,
@@ -498,7 +599,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: "Current"},
+                            title: {text: gettext("Current")},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -519,7 +620,7 @@ $(function () {
                         };
                         layout["yaxis3"] = {
                             automargin: true,
-                            title: {text: "Power"},
+                            title: {text: gettext("Power")},
                             hoverformat: ".3f",
                             anchor: "x3",
                             tickangle: -45,
@@ -541,7 +642,7 @@ $(function () {
                         };
                         layout["yaxis4"] = {
                             automargin: true,
-                            title: {text: "Cost"},
+                            title: {text: gettext("Cost")},
                             hoverformat: ".3f",
                             anchor: "x4",
                             tickangle: -45,
@@ -562,7 +663,7 @@ $(function () {
                         };
                         layout["yaxis5"] = {
                             automargin: true,
-                            title: {text: "Temperature"},
+                            title: {text: gettext("Temperature")},
                             hoverformat: ".3f",
                             anchor: "x5",
                             tickangle: -45,
@@ -584,7 +685,7 @@ $(function () {
                         };
                         layout["yaxis6"] = {
                             automargin: true,
-                            title: {text: "Humidity"},
+                            title: {text: gettext("Humidity")},
                             hoverformat: ".3f",
                             anchor: "x6",
                             tickangle: -45,
@@ -599,7 +700,7 @@ $(function () {
                         // no data
                         layout["annotations"] = [
                             {
-                                text: "No Data",
+                                text: gettext("No Data"),
                                 xref: "x domain",
                                 yref: "y domain",
                                 x: 0.5,
@@ -622,34 +723,40 @@ $(function () {
                                 x: [],
                                 y: [],
                                 mode: "lines",
-                                name: data.energy_data[i][0] + " Cost",
+                                name: _.sprintf(gettext("%(plug)s Cost"), {
+                                    plug: data.energy_data[i][0]
+                                }),
                                 xaxis: "x4",
                                 yaxis: "y4"
                             };
                             trace["name"] =
                                 data.energy_data[i][0] + " " + energy_labels[j];
-                            trace["x"] = data.energy_data[i][1].split(",");
-                            trace["y"] = data.energy_data[i][j].split(",");
+                            trace["x"] = self.splitSeries(data.energy_data[i][1]);
+                            trace["y"] = self.splitSeries(data.energy_data[i][j]);
+                            if (trace["x"] === null || trace["y"] === null) {
+                                continue;
+                            }
                             switch (j) {
                                 case 2: // current
-                                    trace["xaxis"] = "x3";
-                                    trace["yaxis"] = "y3";
-                                    break;
-                                case 3: // power
                                     trace["xaxis"] = "x2";
                                     trace["yaxis"] = "y2";
+                                    break;
+                                case 3: // power
+                                    trace["xaxis"] = "x3";
+                                    trace["yaxis"] = "y3";
                                     break;
                                 case 4: // total
                                     trace["xaxis"] = "x";
                                     trace["yaxis"] = "y";
-                                    trace_cost["x"] = data.energy_data[i][1].split(",");
-                                    var trace_cost_y = data.energy_data[i][j].split(",");
-                                    for (var k = 0; k < trace_cost_y.length; k++) {
+                                    trace_cost["x"] = trace["x"];
+                                    for (var k = 0; k < trace["y"].length; k++) {
                                         trace_cost["y"].push(
-                                            parseFloat(trace_cost_y[k]) *
-                                                parseFloat(
-                                                    self.settings.settings.plugins.tasmota.cost_rate()
-                                                )
+                                            trace["y"][k] === null
+                                                ? null
+                                                : parseFloat(trace["y"][k]) *
+                                                      parseFloat(
+                                                          self.settings.settings.plugins.tasmota.cost_rate()
+                                                      )
                                         );
                                     }
                                     traces.push(trace_cost);
@@ -669,8 +776,18 @@ $(function () {
                             var trace = {mode: "lines"};
                             trace["name"] =
                                 data.sensor_data[i][0] + " " + sensor_labels[j];
-                            trace["x"] = data.sensor_data[i][1].split(",");
-                            trace["y"] = data.sensor_data[i][j].split(",");
+                            trace["x"] = self.splitSeries(data.sensor_data[i][1]);
+                            trace["y"] = self.splitSeries(data.sensor_data[i][j]);
+                            // A reading the sensor never reports gets no trace.
+                            if (
+                                trace["x"] === null ||
+                                trace["y"] === null ||
+                                trace["y"].every(function (value) {
+                                    return value === null;
+                                })
+                            ) {
+                                continue;
+                            }
 
                             switch (j) {
                                 case 2:
@@ -697,26 +814,106 @@ $(function () {
                     }
 
                     Plotly.react("tasmota_graph", traces, layout, options);
-                    self.processing_api_request(false);
-                })
-                .fail(function () {
-                    self.processing_api_request(false);
                 });
         };
 
         self.legend_visible = ko.observable(false);
 
+        /** Show or hide the graph legend. */
         self.toggle_legend = function () {
             self.legend_visible(self.legend_visible() ? false : true);
             Plotly.relayout("tasmota_graph", {showlegend: self.legend_visible()});
         };
 
+        /**
+         * OctoPrint callback: draw the graph when the Tasmota tab opens.
+         *
+         * @param {string} current - Selector of the tab now shown.
+         * @param {string} previous - Selector of the tab shown before.
+         */
         self.onTabChange = function (current, previous) {
             if (current === "#tab_plugin_tasmota") {
                 self.plotEnergyData();
+                self.startGraphRefresh();
+            } else if (previous === "#tab_plugin_tasmota") {
+                self.stopGraphRefresh();
             }
         };
 
+        self.graph_refresh_timer = undefined;
+
+        /**
+         * Length of the selected graph range in minutes.
+         *
+         * @returns {number|undefined} Minutes, or undefined for an invalid range.
+         */
+        self.graphWindowMinutes = function () {
+            var start = moment(self.graph_start_date());
+            var end = moment(self.graph_end_date());
+            if (!start.isValid() || !end.isValid()) {
+                return undefined;
+            }
+            var minutes = end.diff(start, "minutes");
+            return minutes > 0 ? minutes : undefined;
+        };
+
+        /**
+         * Redraw the graph. A range that ends "now" moves along; a range picked
+         * by hand in the past is left as it is.
+         */
+        self.refreshGraph = function () {
+            if (self.processing_api_request()) {
+                return;
+            }
+            var window_minutes = self.graphWindowMinutes();
+            if (
+                window_minutes !== undefined &&
+                moment().diff(moment(self.graph_end_date()), "minutes") <=
+                    2 * self.graphRefreshMinutes()
+            ) {
+                self.graph_end_date(moment().format("YYYY-MM-DDTHH:mm"));
+                self.graph_start_date(
+                    moment()
+                        .subtract(window_minutes, "minutes")
+                        .format("YYYY-MM-DDTHH:mm")
+                );
+            }
+            self.plotEnergyData();
+        };
+
+        /**
+         * Refresh interval of the open graph: the polling interval, as new
+         * readings only arrive with polling.
+         *
+         * @returns {number} Minutes, or 0 when polling is off.
+         */
+        self.graphRefreshMinutes = function () {
+            var tasmota = self.settings.settings.plugins.tasmota;
+            var interval = parseFloat(tasmota.polling_interval());
+            return tasmota.polling_enabled() && interval > 0 ? interval : 0;
+        };
+
+        /** Start redrawing the open graph at the polling interval. */
+        self.startGraphRefresh = function () {
+            self.stopGraphRefresh();
+            var minutes = self.graphRefreshMinutes();
+            if (minutes > 0) {
+                self.graph_refresh_timer = setInterval(
+                    self.refreshGraph,
+                    minutes * 60 * 1000
+                );
+            }
+        };
+
+        /** Stop redrawing the graph, e.g. when its tab is closed. */
+        self.stopGraphRefresh = function () {
+            if (self.graph_refresh_timer !== undefined) {
+                clearInterval(self.graph_refresh_timer);
+                self.graph_refresh_timer = undefined;
+            }
+        };
+
+        /** Open the editor with a new device using the defaults. */
         self.addPlug = function () {
             self.selectedPlug({
                 ip: ko.observable(""),
@@ -753,10 +950,15 @@ $(function () {
                 automaticShutdownEnabled: ko.observable(false),
                 event_on_error: ko.observable(false),
                 event_on_disconnect: ko.observable(false),
+                event_on_shutdown: ko.observable(false),
+                hide_off: ko.observable(false),
+                confirm_off: ko.observable(false),
+                keepalive: ko.observable(false),
                 event_on_upload: ko.observable(false),
                 event_on_connecting: ko.observable(false),
                 is_led: ko.observable(false),
                 is_sensor_only: ko.observable(false),
+                is_dimmable: ko.observable(false),
                 brightness: ko.observable(50)
             });
             self.settings.settings.plugins.tasmota.arrSmartplugs.push(
@@ -765,38 +967,61 @@ $(function () {
             $("#TasmotaEditor").modal("show");
         };
 
+        /**
+         * Open the editor for a device.
+         *
+         * @param {Object} data - Device.
+         */
         self.editPlug = function (data) {
             self.selectedPlug(data);
             $("#TasmotaEditor").modal("show");
         };
 
+        /**
+         * Remove a device from the list; saved with the settings.
+         *
+         * @param {Object} row - Device.
+         */
         self.removePlug = function (row) {
             self.settings.settings.plugins.tasmota.arrSmartplugs.remove(row);
         };
 
+        /**
+         * Stop showing a device as busy.
+         *
+         * @param {Object} data - Device.
+         */
         self.cancelClick = function (data) {
             self.processing.remove(data.ip());
         };
 
+        /**
+         * OctoPrint callback: apply device states, power-off countdowns and other plugin messages.
+         *
+         * @param {string} plugin - Sending plugin's identifier.
+         * @param {Object} data - Push message.
+         */
         self.onDataUpdaterPluginMessage = function (plugin, data) {
             if (plugin != "tasmota" || !data) {
                 return;
             }
 
             if (data.hasOwnProperty("thermal_runaway")) {
-                let message = "Thermal runaway was triggered ";
+                let message;
                 switch (data.type) {
                     case "connection":
-                        message += "previously.";
+                        message = gettext("Thermal runaway was triggered previously.");
                         break;
                     case "bed":
-                        message += "from the bed.";
+                        message = gettext("Thermal runaway was triggered from the bed.");
                         break;
                     case "extruder":
-                        message += "from the extruder.";
+                        message = gettext(
+                            "Thermal runaway was triggered from the extruder."
+                        );
                         break;
                     default:
-                        message = "Unknown thermal_runaway type.";
+                        message = gettext("Unknown thermal runaway type.");
                 }
 
                 if (self.thermal_runaway_notice !== undefined) {
@@ -804,7 +1029,7 @@ $(function () {
                     self.thermal_runaway_notice.open();
                 } else {
                     self.thermal_runaway_notice = new PNotify({
-                        title: "Tasmota Error",
+                        title: gettext("Tasmota Error"),
                         type: "error",
                         text: message,
                         hide: false
@@ -840,25 +1065,23 @@ $(function () {
                                 : progress_percent > 75
                                   ? "progress-success"
                                   : "progress-warning";
+                        var countdown = _.sprintf(
+                            gettext("Powering off in %(seconds)s s"),
+                            {
+                                seconds: data.timeout_value
+                            }
+                        );
                         self.timeoutPopupOptions.text =
                             '<div class="progress progress-tasmota ' +
                             progress_class +
                             '"><div class="bar">' +
-                            gettext("Powering Off in ") +
-                            " " +
-                            data.timeout_value +
-                            " " +
-                            gettext("secs") +
+                            countdown +
                             '</div><div class="progress-text" style="clip-path: inset(0 0 0 ' +
                             progress_percent +
                             "%);-webkit-clip-path: inset(0 0 0 " +
                             progress_percent +
                             '%);">' +
-                            gettext("Powering Off in ") +
-                            " " +
-                            data.timeout_value +
-                            " " +
-                            gettext("secs") +
+                            countdown +
                             "</div></div>";
                         if (typeof self.timeoutPopup != "undefined") {
                             self.timeoutPopup.update(self.timeoutPopupOptions);
@@ -897,9 +1120,22 @@ $(function () {
                     console.log("plug data:" + ko.toJSON(plug));
                 }
 
+                var has_dimmer = data.dimmer !== undefined && data.dimmer !== null;
+                if (has_dimmer) {
+                    self.arrSmartplugsDimmer.set(data.ip + "_" + data.idx, data.dimmer);
+                }
+
                 var tooltip = "";
-                if (data.sensor_data || data.energy_data) {
+                if (data.sensor_data || data.energy_data || has_dimmer) {
                     tooltip += '<table style="width: 100%"><thead></thead><tbody>';
+                    if (has_dimmer) {
+                        tooltip +=
+                            "<tr><td>" +
+                            gettext("Brightness") +
+                            ":</td><td>" +
+                            parseInt(data.dimmer, 10) +
+                            " %</td></tr>";
+                    }
                     if (data.sensor_data) {
                         for (let k in data.sensor_data) {
                             tooltip +=
@@ -950,15 +1186,23 @@ $(function () {
                     self.processing.remove(data.ip);
                     console.log("currentState", error);
                 }
-                if (["on", "off"].indexOf(data.currentState) === -1) {
+                // Sensor-only devices have no relay, so an unknown power state is
+                // expected there and must not raise an error on every poll.
+                var sensor_only =
+                    !!ko.utils.unwrapObservable(plug.is_sensor_only) ||
+                    !!(
+                        ko.utils.unwrapObservable(plug.sensor_identifier) &&
+                        data.sensor_data
+                    );
+                if (["on", "off"].indexOf(data.currentState) === -1 && !sensor_only) {
                     new PNotify({
-                        title: "Tasmota Error",
-                        text:
-                            "Status " +
-                            plug.currentState() +
-                            " for " +
-                            plug.ip() +
-                            ". Double check IP Address\\Hostname in Tasmota Settings.",
+                        title: gettext("Tasmota Error"),
+                        text: _.sprintf(
+                            gettext(
+                                "Status %(state)s for %(ip)s. Double check the IP address or hostname in the Tasmota settings."
+                            ),
+                            {state: _.escape(data.currentState), ip: _.escape(data.ip)}
+                        ),
                         type: "error",
                         hide: true
                     });
@@ -980,6 +1224,11 @@ $(function () {
             }
         };
 
+        /**
+         * Switch a device from its navbar button, depending on its current state.
+         *
+         * @param {Object} data - Device.
+         */
         self.toggleRelay = function (data) {
             if (
                 data.is_sensor_only() ||
@@ -989,8 +1238,13 @@ $(function () {
             ) {
                 return;
             }
+            var state = self.arrSmartplugsStates.get(data.ip() + "_" + data.idx())();
+            // No spinner for a manual power off that is disabled for this device
+            if (state === "on" && ko.utils.unwrapObservable(data.hide_off)) {
+                return;
+            }
             self.processing.push(data.ip());
-            switch (self.arrSmartplugsStates.get(data.ip() + "_" + data.idx())()) {
+            switch (state) {
                 case "on":
                     self.turnOff(data);
                     break;
@@ -1002,10 +1256,78 @@ $(function () {
             }
         };
 
+        /**
+         * @param {Object} data - Device to power on.
+         */
         self.turnOn = function (data) {
             self.sendTurnOn(data);
         };
 
+        /**
+         * Brightness of a dimmable device for the slider label.
+         *
+         * @param {Object} data - Device.
+         * @returns {string} Brightness in percent, or "-" while unknown.
+         */
+        self.dimmerText = function (data) {
+            var value = self.arrSmartplugsDimmer.get(data.ip() + "_" + data.idx())();
+            return value === null || value === undefined
+                ? "-"
+                : parseInt(value, 10) + " %";
+        };
+
+        /**
+         * Send the slider's brightness to a dimmable device. Bound to "change",
+         * so a drag sends one command when the slider is released.
+         *
+         * @param {Object} data - Device.
+         * @param {Event} event - Change event of the range input.
+         */
+        self.setDimmer = function (data, event) {
+            var value = parseInt(event.target.value, 10);
+            if (isNaN(value)) {
+                return;
+            }
+            self.processing.push(data.ip());
+            $.ajax({
+                url: API_BASEURL + "plugin/tasmota",
+                type: "POST",
+                dataType: "json",
+                data: JSON.stringify({
+                    command: "setDimmer",
+                    ip: data.ip(),
+                    idx: data.idx(),
+                    value: value
+                }),
+                contentType: "application/json; charset=UTF-8"
+            })
+                .done(function (response) {
+                    self.onDataUpdaterPluginMessage("tasmota", response);
+                })
+                .fail(function (jqXHR) {
+                    self.processing.remove(data.ip());
+                    new PNotify({
+                        title: gettext("Tasmota Error"),
+                        text: _.sprintf(
+                            gettext(
+                                "Could not set the brightness of %(plug)s: %(error)s"
+                            ),
+                            {
+                                plug: _.escape(data.label()),
+                                error: _.escape(jqXHR.responseText || jqXHR.statusText)
+                            }
+                        ),
+                        type: "error",
+                        hide: true
+                    });
+                });
+        };
+
+        /**
+         * Send the power-on command for a device.
+         *
+         * @param {Object} data - Device.
+         */
         self.sendTurnOn = function (data) {
             $.ajax({
                 url: API_BASEURL + "plugin/tasmota",
@@ -1026,11 +1348,21 @@ $(function () {
             });
         };
 
+        /**
+         * Power a device off, asking first when its warning options say so.
+         *
+         * @param {Object} data - Device.
+         */
         self.turnOff = function (data) {
-            if (
-                (data.displayWarning() || (self.isPrinting() && data.warnPrinting())) &&
-                !$("#TasmotaWarning").is(":visible")
-            ) {
+            if (ko.utils.unwrapObservable(data.hide_off)) {
+                self.processing.remove(data.ip());
+                return;
+            }
+            var needs_confirmation =
+                data.displayWarning() ||
+                ko.utils.unwrapObservable(data.confirm_off) ||
+                (self.isPrinting() && data.warnPrinting());
+            if (needs_confirmation && !$("#TasmotaWarning").is(":visible")) {
                 self.selectedPlug(data);
                 $("#TasmotaWarning").modal("show");
             } else {
@@ -1039,6 +1371,11 @@ $(function () {
             }
         };
 
+        /**
+         * Send the power-off command for a device.
+         *
+         * @param {Object} data - Device.
+         */
         self.sendTurnOff = function (data) {
             $.ajax({
                 url: API_BASEURL + "plugin/tasmota",
@@ -1059,6 +1396,12 @@ $(function () {
             });
         };
 
+        /**
+         * Editor button: read the device's `SetOption26` (relay naming in JSON replies).
+         *
+         * @param {Object} data - Device in the editor.
+         * @param {Event} evt - Click event.
+         */
         self.checkSetOption26 = function (data, evt) {
             evt.currentTarget.blur();
             $.ajax({
@@ -1076,7 +1419,9 @@ $(function () {
             }).done(function (response) {
                 if (response["SetOption26"] == "OFF" && data.idx() !== "") {
                     var test = confirm(
-                        "SetOption26 needs to be updated to ON for proper operation. Would you like to set that option now?"
+                        gettext(
+                            "SetOption26 needs to be updated to ON for proper operation. Would you like to set that option now?"
+                        )
                     );
                     if (test) {
                         $.ajax({
@@ -1092,17 +1437,28 @@ $(function () {
                             contentType: "application/json; charset=UTF-8"
                         }).done(function (response) {
                             if (response["SetOption26"] == "ON") {
-                                alert("SetOption26 updated to ON for proper operation.");
+                                alert(
+                                    gettext(
+                                        "SetOption26 updated to ON for proper operation."
+                                    )
+                                );
                                 self.checkStatuses();
                             }
                         });
                     }
                 } else {
-                    alert("Tasmota device responded and is configured properly.");
+                    alert(
+                        gettext("Tasmota device responded and is configured properly.")
+                    );
                 }
             });
         };
 
+        /**
+         * Ask the server for a device's current state.
+         *
+         * @param {Object} data - Device.
+         */
         self.checkStatus = function (data) {
             if (self.show_ui_elements()) {
                 OctoPrint.simpleApiGet("tasmota", {
@@ -1113,6 +1469,7 @@ $(function () {
             }
         };
 
+        /** Check the state of every configured device. */
         self.checkStatuses = function () {
             ko.utils.arrayForEach(
                 self.settings.settings.plugins.tasmota.arrSmartplugs(),

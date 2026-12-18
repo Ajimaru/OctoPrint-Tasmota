@@ -5,7 +5,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [master, dev]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -17,8 +17,8 @@ permissions:
 env:
   PLUGIN_PACKAGE: octoprint_tasmota
   # pip arguments for the test run, installed after OctoPrint.
-  TEST_DEPS: ""
-  TEST_PATH: ""
+  TEST_DEPS: "-e ."
+  TEST_PATH: "tests"
   # "pre-commit" once the repo has a hook config, else "ruff" with RUFF_ARGS.
   LINT: pre-commit
   RUFF_ARGS: ""
@@ -60,6 +60,78 @@ jobs:
           # The variables hold several arguments; split them on purpose.
           # shellcheck disable=SC2086
           ruff check $RUFF_ARGS .
+
+  tests:
+    name: Tests (OctoPrint ${{ matrix.octoprint }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Every Python version each OctoPrint generation supports.
+          - {octoprint: "1.x", python: "3.9", runner: ubuntu-24.04}
+          - {octoprint: "1.x", python: "3.10", runner: ubuntu-latest}
+          - {octoprint: "1.x", python: "3.11", runner: ubuntu-latest}
+          - {octoprint: "1.x", python: "3.12", runner: ubuntu-latest}
+          - {octoprint: "1.x", python: "3.13", runner: ubuntu-latest}
+          - {octoprint: "2.x", python: "3.9", runner: ubuntu-24.04}
+          - {octoprint: "2.x", python: "3.10", runner: ubuntu-latest}
+          - {octoprint: "2.x", python: "3.11", runner: ubuntu-latest}
+          - {octoprint: "2.x", python: "3.12", runner: ubuntu-latest}
+          - {octoprint: "2.x", python: "3.13", runner: ubuntu-latest, coverage: true}
+          - {octoprint: "2.x", python: "3.14", runner: ubuntu-latest}
+          - {octoprint: "2.x", python: "3.15", runner: ubuntu-latest}
+    env:
+      CODACY_API_TOKEN: ${{ secrets.CODACY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install OctoPrint and test dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          # OctoPrint 1.x's octoprint_setuptools still needs pkg_resources.
+          if [ "${{ matrix.octoprint }}" = "1.x" ]; then
+            python -m pip install "OctoPrint>=1.11,<2" "setuptools<81"
+          else
+            python -m pip install "OctoPrint>=2,<3"
+          fi
+          set -f  # keep extras like .[test] away from globbing
+          # The variables hold several arguments; split them on purpose.
+          # shellcheck disable=SC2086
+          python -m pip install pytest pytest-cov $TEST_DEPS
+
+      - name: Run tests
+        run: |
+          # The variables hold several arguments; split them on purpose.
+          # shellcheck disable=SC2086
+          if [ "${{ matrix.coverage }}" = "true" ]; then
+            python -m pytest -q $TEST_PATH --cov="$PLUGIN_PACKAGE" --cov-report=xml
+          else
+            python -m pytest -q $TEST_PATH
+          fi
+
+      - name: Upload coverage to Codecov
+        if: matrix.coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+
+      # Needs the Codacy account API token as CODACY_API_TOKEN; skipped without it.
+      # Like Codecov, a failed upload must not turn a passing test run red.
+      - name: Upload coverage to Codacy
+        if: matrix.coverage && env.CODACY_API_TOKEN != ''
+        continue-on-error: true
+        env:
+          CODACY_ORGANIZATION_PROVIDER: gh
+          CODACY_USERNAME: ${{ github.repository_owner }}
+          CODACY_PROJECT_NAME: ${{ github.event.repository.name }}
+        run: bash <(curl -Ls https://coverage.codacy.com/get.sh) report -r coverage.xml
 
   build:
     name: Build & load (OctoPrint ${{ matrix.octoprint }})
@@ -171,3 +243,53 @@ jobs:
                       assert os.path.isfile(path), f"asset missing from the wheel: {name}"
           print("loaded", plugin.__name__, getattr(plugin, "__plugin_version__", "?"))
           PY
+
+  translations:
+    name: Translations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # babel.cfg may load OctoPrint's Jinja extensions; OctoPrint also brings Babel.
+      - name: Install OctoPrint
+        run: python -m pip install "OctoPrint>=2,<3"
+
+      - name: Check catalogs against the sources
+        run: |
+          pybabel -q extract -F babel.cfg -o "$RUNNER_TEMP/messages.pot" .
+          python - <<'PY'
+          import glob
+          import os
+          import sys
+
+          from babel.messages.pofile import read_po
+
+          def msgids(path):
+              with open(path, "rb") as f:
+                  return {
+                      (m.context, m.id if isinstance(m.id, str) else m.id[0])
+                      for m in read_po(f)
+                      if m.id
+                  }
+
+          fresh = msgids(os.path.join(os.environ["RUNNER_TEMP"], "messages.pot"))
+          problems = []
+          if msgids("translations/messages.pot") != fresh:
+              problems.append("translations/messages.pot is out of date")
+          for po in sorted(glob.glob("translations/*/LC_MESSAGES/messages.po")):
+              if fresh - msgids(po):
+                  problems.append(f"{po} is missing messages")
+          if problems:
+              print("\n".join(problems))
+              print("Fix: see translations/README.txt (pybabel extract, update, compile).")
+              sys.exit(1)
+          print(f"{len(fresh)} messages, catalogs in sync")
+          PY
+
+      - name: Compile catalogs
+        if: hashFiles('translations/*/LC_MESSAGES/messages.po') != ''
+        run: pybabel compile -d translations --statistics

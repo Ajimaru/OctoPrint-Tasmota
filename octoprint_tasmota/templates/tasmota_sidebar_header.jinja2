@@ -2,10 +2,10 @@
      data-bind="visible: loginState.loggedIn()">
     <a href="#"
        data-bind="enable: loginState.loggedIn(), click: onToggleAutomaticShutdown, attr: {title: toggleShutdownTitle()}, css: {'fa-toggle-off' : !settings.settings.plugins.tasmota.powerOffWhenIdle(), 'fa-toggle-on' : settings.settings.plugins.tasmota.powerOffWhenIdle()}"
-       title="Enable Automatic Power Off"
+       title="{{ _('Enable Automatic Power Off') }}"
        class="fa fa-lg fa-toggle-off"></a>
     <a href="#"
        data-bind="click: checkStatuses"
-       title="Refresh plug(s) current state"
+       title="{{ _('Refresh the current state of the plugs') }}"
        class="fa fa-refresh fa-lg"></a>
 </div>
