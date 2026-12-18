@@ -251,7 +251,7 @@ $(function () {
         self.automaticShutdownEnabled.subscribe(self.onAutomaticShutdownEvent, self);
 
         /** Toggle power off on idle from the sidebar button. */
-        self.onToggleAutomaticShutdown = function (data) {
+        self.onToggleAutomaticShutdown = function (_data) {
             if (self.automaticShutdownEnabled()) {
                 self.automaticShutdownEnabled(false);
             } else {
@@ -262,9 +262,9 @@ $(function () {
         /**
          * Close the power-off countdown and ask the server to cancel it.
          *
-         * @param {*} abortShutdownValue - Value passed by the countdown notice.
+         * @param {*} _abortShutdownValue - Value passed by the countdown notice.
          */
-        self.abortShutdown = function (abortShutdownValue) {
+        self.abortShutdown = function (_abortShutdownValue) {
             self.timeoutPopup.remove();
             self.timeoutPopup = undefined;
             $.ajax({
@@ -298,7 +298,7 @@ $(function () {
         };
 
         /** OctoPrint event: reload the settings and the device list after a save. */
-        self.onEventSettingsUpdated = function (payload) {
+        self.onEventSettingsUpdated = function (_payload) {
             self.settings.requestData();
             self.arrSmartplugs(self.settings.settings.plugins.tasmota.arrSmartplugs());
         };
