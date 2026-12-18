@@ -9,16 +9,21 @@ from the docstrings and JSDoc comments is on the [Code Reference][code-reference
 git clone https://github.com/Ajimaru/OctoPrint-Tasmota.git
 cd OctoPrint-Tasmota
 python -m venv .venv && source .venv/bin/activate
-pip install octoprint pre-commit
+pip install octoprint pytest pre-commit
 pip install -e .
 pre-commit install
 
+python -m pytest tests
 pre-commit run --all-files
 ```
 
-Unit tests live in `tests/` and run with `python -m pytest tests` (needs `pytest` in the
-venv). CI does not run them yet; it runs the hooks, builds the wheel and loads it on
-OctoPrint 1.x and 2.x.
+`pre-commit run --all-files` reports `don't commit to branch` as **Failed** while `main`,
+`master`, `dev` or `testing` is checked out: the `no-commit-to-branch` hook blocks direct
+commits to those branches on purpose. Work on a feature branch, or skip that hook for a
+one-off check: `SKIP=no-commit-to-branch pre-commit run --all-files`.
+
+Unit tests live in `tests/`. CI does not run them yet; it runs the hooks, builds the wheel
+and loads it on OctoPrint 1.x and 2.x.
 
 ## Project layout
 
