@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OctoPrint-Tasmota"
-version = "1.2.0rc2.dev6"
+version = "1.2.0"
 description = "Simple plugin to control sonoff devices that have been flashed with Tasmota."
 authors = [
     { name = "jneilliii", email = "jneilliii+github@gmail.com" },
