@@ -141,7 +141,7 @@ $(function () {
                             if (
                                 !_.startsWith(k, "tool") ||
                                 !f ||
-                                !f.hasOwnProperty("length") ||
+                                !Object.prototype.hasOwnProperty.call(f, "length") ||
                                 f["length"] <= 0
                             )
                                 return;
@@ -771,9 +771,9 @@ $(function () {
                         }
                     }
 
-                    for (var i = 0; i < data.sensor_data.length; i++) {
-                        for (var j = 2; j < data.sensor_data[i].length; j++) {
-                            var trace = {mode: "lines"};
+                    for (i = 0; i < data.sensor_data.length; i++) {
+                        for (j = 2; j < data.sensor_data[i].length; j++) {
+                            trace = {mode: "lines"};
                             trace["name"] =
                                 data.sensor_data[i][0] + " " + sensor_labels[j];
                             trace["x"] = self.splitSeries(data.sensor_data[i][1]);
@@ -1006,7 +1006,7 @@ $(function () {
                 return;
             }
 
-            if (data.hasOwnProperty("thermal_runaway")) {
+            if (Object.prototype.hasOwnProperty.call(data, "thermal_runaway")) {
                 let message;
                 switch (data.type) {
                     case "connection":
@@ -1038,7 +1038,7 @@ $(function () {
                 return;
             }
 
-            if (data.hasOwnProperty("powerOffWhenIdle")) {
+            if (Object.prototype.hasOwnProperty.call(data, "powerOffWhenIdle")) {
                 self.settings.settings.plugins.tasmota.powerOffWhenIdle(
                     data.powerOffWhenIdle
                 );
@@ -1140,9 +1140,9 @@ $(function () {
                         for (let k in data.sensor_data) {
                             tooltip +=
                                 "<tr><td>" +
-                                k +
+                                _.escape(k) +
                                 ":</td><td>" +
-                                data.sensor_data[k] +
+                                _.escape(String(data.sensor_data[k])) +
                                 "</td></tr>";
                         }
                     }
@@ -1150,9 +1150,9 @@ $(function () {
                         for (let k in data.energy_data) {
                             tooltip +=
                                 "<tr><td>" +
-                                k +
+                                _.escape(k) +
                                 ":</td><td>" +
-                                data.energy_data[k] +
+                                _.escape(String(data.energy_data[k])) +
                                 "</td></tr>";
                         }
                     }
