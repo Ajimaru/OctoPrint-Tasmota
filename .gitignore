@@ -7,3 +7,8 @@ dist
 *.egg*
 .DS_Store
 *.zip
+
+# Coverage artefacts
+.coverage
+.coverage.*
+coverage.xml
