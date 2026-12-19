@@ -22,6 +22,12 @@ pre-commit run --all-files
 commits to those branches on purpose. Work on a feature branch, or skip that hook for a
 one-off check: `SKIP=no-commit-to-branch pre-commit run --all-files`.
 
+Python lines are limited to 90 characters, comments, docstrings and strings included
+(`ruff.toml`, `.flake8` and `.editorconfig` agree). The `ruff-check` hook and CI reject
+longer lines, and `ruff format` does not wrap comments or strings, so break those by hand:
+long strings by implicit concatenation, long dict values in parentheses. `# noqa: E501` is
+only for what cannot be broken, such as URLs, long regexes or hex test data.
+
 Unit tests live in `tests/`. CI does not run them yet; it runs the hooks, builds the wheel
 and loads it on OctoPrint 1.x and 2.x.
 
