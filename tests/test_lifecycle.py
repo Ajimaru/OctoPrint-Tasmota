@@ -70,8 +70,6 @@ def test_fallback_timer_runs_the_function_once(fallback_timer):
         done.set()
 
     timer = fallback_timer(0.01, task, args=[1], kwargs={"key": "k"})
-    if not hasattr(timer._event, "isSet"):
-        pytest.skip("Python without Event.isSet; the fallback only runs on old OctoPrint")
     timer.start()
 
     assert done.wait(2)
