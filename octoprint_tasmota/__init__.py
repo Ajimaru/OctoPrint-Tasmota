@@ -1,3 +1,9 @@
+"""OctoPrint-Tasmota: control Tasmota smart plugs from OctoPrint.
+
+Switches plugs manually, by G-code, @-commands and events, powers off when idle
+or on thermal runaway, and records energy and sensor data in SQLite databases.
+"""
+
 import logging
 import os
 import re
@@ -112,6 +118,7 @@ class RedactingFormatter(logging.Formatter):
     """Formatter that masks device passwords, tracebacks included."""
 
     def format(self, record):
+        """Format the record and mask device passwords in the result."""
         return redact_credentials(super().format(record))
 
 
@@ -145,6 +152,8 @@ class tasmotaPlugin(
     octoprint.plugin.ShutdownPlugin,
     octoprint.plugin.EventHandlerPlugin,
 ):
+    """OctoPrint plugin that controls Tasmota smart plugs."""
+
     def __init__(self):
         self.print_job_power = 0.0
         self.print_job_power_start = {}
@@ -172,6 +181,7 @@ class tasmotaPlugin(
     ##~~ StartupPlugin mixin
 
     def on_startup(self, host, port):
+        """Set up the debug log file handler and the plugin's databases."""
         # setup customized logger
         from octoprint.logging.handlers import CleaningTimedRotatingFileHandler
 
@@ -240,6 +250,7 @@ class tasmotaPlugin(
         self._start_idle_timer()
 
     def on_after_startup(self):
+        """Start status polling (if enabled) and the idle and keepalive timers."""
         self._logger.info("Tasmota loaded!")
         if (
             self._settings.get_boolean(["polling_enabled"])
@@ -255,6 +266,7 @@ class tasmotaPlugin(
     ##~~ ShutdownPlugin mixin
 
     def on_shutdown(self):
+        """Cancel the polling and keepalive timers without blocking."""
         # Stop our timers so they cannot fire while OctoPrint shuts down. Must not
         # block; the power off itself happens in the Shutdown event handler.
         for timer in (self.poll_status, self.keepalive_timer):
@@ -269,6 +281,7 @@ class tasmotaPlugin(
     ##~~ SettingsPlugin mixin
 
     def get_settings_defaults(self):
+        """Return the default plugin settings."""
         return {
             "debug_logging": False,
             "polling_enabled": False,
@@ -305,6 +318,9 @@ class tasmotaPlugin(
         }
 
     def on_settings_load(self):
+        """Return the settings, without device passwords for users who cannot edit
+        them.
+        """
         data = super().on_settings_load()
         # Device passwords only go to users who may change the settings; the others
         # never send them back, and switching uses the stored credentials.
@@ -315,6 +331,9 @@ class tasmotaPlugin(
         return data
 
     def on_settings_save(self, data):
+        """Save the settings and update logging, polling and the idle timer
+        accordingly.
+        """
         old_debug_logging = self._settings.get_boolean(["debug_logging"])
         old_polling_value = self._settings.get_boolean(["polling_enabled"])
         old_polling_timer = self._settings.get(["polling_interval"])
@@ -380,10 +399,17 @@ class tasmotaPlugin(
         self._prune_databases()
 
     def get_settings_version(self):
+        """Return the current settings schema version."""
         # 14 was used by unreleased test builds; 15 also migrates those.
         return 15
 
     def on_settings_migrate(self, target, current=None):
+        """Migrate the stored plug settings to the current schema version.
+
+        Args:
+            target: Settings version to migrate to.
+            current: Stored settings version, or None if there is none.
+        """
         if current is None:
             # No stored version: a fresh install, or one whose earlier migration failed
             # before OctoPrint wrote the version. Plugs that already carry the newest
@@ -463,6 +489,9 @@ class tasmotaPlugin(
     ##~~ AssetPlugin mixin
 
     def get_assets(self):
+        """Return the plugin's JavaScript and CSS assets for the running OctoPrint
+        version.
+        """
         css = [
             "vendor/css/fontawesome-iconpicker.css",
             "css/tasmota.css",
@@ -491,9 +520,11 @@ class tasmotaPlugin(
     ##~~ TemplatePlugin mixin
 
     def is_template_autoescaped(self):
+        """Enable autoescaping for the plugin's templates."""
         return True
 
     def get_template_configs(self):
+        """Register the navbar, settings, tab and sidebar templates."""
         return [
             {
                 "type": "navbar",
@@ -519,6 +550,7 @@ class tasmotaPlugin(
     ##~~ ProgressPlugin mixin
 
     def on_print_progress(self, storage, path, progress):
+        """Reset the idle timer while a print makes progress."""
         if self.powerOffWhenIdle == True and not (self._skipIdleTimer == True):
             self._tasmota_logger.debug(
                 "Resetting idle timer during print progress (%s)..." % progress
@@ -529,6 +561,7 @@ class tasmotaPlugin(
     ##~~ EventHandlerPlugin mixin
 
     def on_event(self, event, payload):
+        """Switch plugs and manage the idle timer in response to OctoPrint events."""
         # Error Event
         if event == Events.ERROR and self._settings.get_boolean(
             ["event_on_error_monitoring"]
@@ -771,6 +804,13 @@ class tasmotaPlugin(
     ##~~ SimpleApiPlugin mixin
 
     def turn_on(self, plugip, plugidx):
+        """Turn a plug on, optionally with a delayed backlog command, and report the
+        state.
+
+        Args:
+            plugip: Host of the plug.
+            plugidx: Relay index on the plug.
+        """
         self._tasmota_logger.debug("Turning on %s index %s." % (plugip, plugidx))
         plug = self.plug_search(
             self._settings.get(["arrSmartplugs"]), "ip", plugip, "idx", plugidx
@@ -841,6 +881,13 @@ class tasmotaPlugin(
             )
 
     def turn_off(self, plugip, plugidx):
+        """Turn a plug off, optionally with a delayed backlog command, and report the
+        state.
+
+        Args:
+            plugip: Host of the plug.
+            plugidx: Relay index on the plug.
+        """
         plug = self.plug_search(
             self._settings.get(["arrSmartplugs"]), "ip", plugip, "idx", plugidx
         )
@@ -912,6 +959,7 @@ class tasmotaPlugin(
         )
 
     def check_statuses(self):
+        """Check the state of every configured plug, pruning the databases once a day."""
         # Long-running instances prune once a day, not only at startup.
         if self._last_prune is None or datetime.now() - self._last_prune > timedelta(
             days=1
@@ -923,6 +971,12 @@ class tasmotaPlugin(
             )
 
     def check_status(self, plugip, plugidx):
+        """Query a plug's power and sensor state and send it to the frontend.
+
+        Args:
+            plugip: Host of the plug.
+            plugidx: Relay index on the plug.
+        """
         self._tasmota_logger.debug("Checking status of %s index %s." % (plugip, plugidx))
         if plugip != "":
             try:
@@ -1111,6 +1165,7 @@ class tasmotaPlugin(
         return self.check_status(plugip, plugidx)
 
     def checkSetOption26(self, plugip, username, password):
+        """Return the plug's SetOption26 response (relay numbering for single relays)."""
         webresponse = requests.get(
             "http://{}/cm".format(plugip),
             params={"user": username, "password": password, "cmnd": "SetOption26"},
@@ -1121,6 +1176,7 @@ class tasmotaPlugin(
         return response
 
     def setSetOption26(self, plugip, username, password):
+        """Enable SetOption26 on the plug and return its response."""
         webresponse = requests.get(
             "http://{}/cm".format(plugip),
             params={"user": username, "password": password, "cmnd": "SetOption26 ON"},
@@ -1131,6 +1187,7 @@ class tasmotaPlugin(
         return response
 
     def get_api_commands(self):
+        """Return the simple API commands and their required parameters."""
         return {
             "turnOn": ["ip", "idx"],
             "turnOff": ["ip", "idx"],
@@ -1143,6 +1200,11 @@ class tasmotaPlugin(
         }
 
     def on_api_command(self, command, data):
+        """Handle a simple API command; requires the control permission.
+
+        checkSetOption26 and setSetOption26 also require the settings
+        permission, because they contact the host and credentials from the request.
+        """
         self._tasmota_logger.debug(data)
         if not Permissions.PLUGIN_TASMOTA_CONTROL.can():
             return flask.make_response("Insufficient rights", 403)
@@ -1253,6 +1315,7 @@ class tasmotaPlugin(
             )
 
     def on_api_get(self, request):
+        """Return energy data or trigger a status check; needs the view permission."""
         if not Permissions.PLUGIN_TASMOTA_VIEW.can():
             return flask.make_response("Insufficient rights", 403)
 
@@ -1290,11 +1353,13 @@ class tasmotaPlugin(
         return None
 
     def is_api_protected(self):
+        """Restrict the simple API to logged-in users."""
         return True
 
     ##~~ Gcode processing hook
 
     def gcode_off(self, plug):
+        """Turn a plug off from G-code unless it warns while the printer is printing."""
         self._tasmota_logger.debug("Sending gcode off")
         if plug["warnPrinting"] and self._printer.is_printing():
             self._tasmota_logger.info(
@@ -1307,9 +1372,17 @@ class tasmotaPlugin(
             self.turn_off(plug["ip"], plug["idx"])
 
     def gcode_on(self, plug):
+        """Turn a plug on from G-code."""
         self.turn_on(plug["ip"], plug["idx"])
 
     def gcode_led(self, plugip, led_data):
+        """Set the color and brightness of the LED plugs from an M150 command.
+
+        Args:
+            plugip: Host of the LED plug.
+            led_data: Parsed LEDRed, LEDGreen, LEDBlue, LEDWhite and
+                LEDBrightness values.
+        """
         self._tasmota_logger.debug(
             "Received LED Command for {} with parameters {}".format(plugip, led_data)
         )
@@ -1348,6 +1421,11 @@ class tasmotaPlugin(
                     self._logger.debug("Error: {}".format(e))
 
     def process_echo(self, comm, line, *args, **kwargs):
+        """Received-line hook: turn a TASMOTA_M150 echo into an LED command.
+
+        Returns:
+            The unchanged line.
+        """
         if not line.startswith("TASMOTA_M150"):
             return line
 
@@ -1390,6 +1468,7 @@ class tasmotaPlugin(
             t.start()
 
     def processGCODE(self, comm_instance, phase, cmd, cmd_type, gcode, *args, **kwargs):
+        """Queuing hook: handle M80/M81 plug commands and M150 LED commands."""
         if gcode:
             if gcode in ["M80", "M81"] and cmd.count(" ") >= 2:
                 plugip = cmd.split()[1]
@@ -1436,6 +1515,7 @@ class tasmotaPlugin(
     def processAtCommand(
         self, comm_instance, phase, command, parameters, tags=None, *args, **kwargs
     ):
+        """@-command hook: handle the TASMOTA* commands for idle power off and plugs."""
         if command == "TASMOTAIDLEON":
             self.powerOffWhenIdle = True
             self._reset_idle_timer()
@@ -1490,6 +1570,11 @@ class tasmotaPlugin(
     ##~~ Temperatures received hook
 
     def check_temps(self, parsed_temps):
+        """Power off the thermal runaway plugs when a bed or tool temperature is too high.
+
+        Args:
+            parsed_temps: Temperatures as parsed by OctoPrint, keyed by heater.
+        """
         process_items = parsed_temps.items()
         try:
             for k, v in process_items:
@@ -1521,6 +1606,11 @@ class tasmotaPlugin(
             self._logger.debug(e)
 
     def monitor_temperatures(self, comm, parsed_temps):
+        """Temperature hook: check for thermal runaway in a separate thread.
+
+        Returns:
+            The unchanged parsed_temps.
+        """
         if (
             self._settings.get(["thermal_runaway_monitoring"])
             and self.thermal_runaway_triggered == False
@@ -1725,6 +1815,7 @@ class tasmotaPlugin(
     ##~~ Utility functions
 
     def lookup(self, dic, key, *keys):
+        """Return the value at a nested key path in dicts, or None."""
         if keys:
             return self.lookup(dic.get(key, {}), *keys)
         return dic.get(key)
@@ -1922,6 +2013,7 @@ class tasmotaPlugin(
         return used_total
 
     def plug_search(self, list, key1, value1, key2, value2):
+        """Return the first plug whose two given keys match the values, or None."""
         for item in list:
             if item[key1] == value1 and item[key2] == value2:
                 return item
@@ -1944,6 +2036,7 @@ class tasmotaPlugin(
     ##~~ Access Permissions Hook
 
     def get_additional_permissions(self, *args, **kwargs):
+        """Register the plugin's control and view permissions."""
         return [
             {
                 "key": "CONTROL",
@@ -1968,6 +2061,7 @@ class tasmotaPlugin(
     ##~~ Softwareupdate hook
 
     def get_update_information(self):
+        """Provide the softwareupdate check configuration for this plugin."""
         # Updates come from this fork's releases, not from the upstream repository.
         return {
             "tasmota": {
