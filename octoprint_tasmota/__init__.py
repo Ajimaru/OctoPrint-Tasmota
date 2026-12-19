@@ -124,7 +124,8 @@ def query_series(db_path, table, columns, start_date, end_date):
     values = ", ".join(f"group_concat(ifnull({c}, '')) AS {c}" for c in columns)
     query = (
         f"SELECT ip || ':' || idx AS ip, group_concat(timestamp) AS timestamp, {values} "
-        f"FROM (SELECT * FROM {table} WHERE timestamp BETWEEN ? AND ? ORDER BY timestamp) "
+        f"FROM (SELECT * FROM {table} WHERE timestamp BETWEEN ? AND ? ORDER BY "
+        f"timestamp) "
         "GROUP BY ip, idx"
     )
     db = sqlite3.connect(db_path)
@@ -199,7 +200,8 @@ class tasmotaPlugin(
             db = sqlite3.connect(self.energy_db_path)
             cursor = db.cursor()
             cursor.execute(
-                """CREATE TABLE energy_data(id INTEGER PRIMARY KEY, ip TEXT, idx TEXT, timestamp TEXT, current REAL, power REAL, total REAL, voltage REAL)"""
+                "CREATE TABLE energy_data(id INTEGER PRIMARY KEY, ip TEXT, idx TEXT, "
+                "timestamp TEXT, current REAL, power REAL, total REAL, voltage REAL)"
             )
             db.commit()
             db.close()
@@ -211,7 +213,8 @@ class tasmotaPlugin(
             db = sqlite3.connect(self.sensor_db_path)
             cursor = db.cursor()
             cursor.execute(
-                """CREATE TABLE sensor_data(id INTEGER PRIMARY KEY, ip TEXT, idx TEXT, timestamp TEXT, temperature REAL, humidity REAL)"""
+                "CREATE TABLE sensor_data(id INTEGER PRIMARY KEY, ip TEXT, idx TEXT, "
+                "timestamp TEXT, temperature REAL, humidity REAL)"
             )
             db.commit()
             db.close()
@@ -624,7 +627,8 @@ class tasmotaPlugin(
                         response = self.check_status(plug["ip"], plug["idx"])
                         if response["currentState"] == "on":
                             self._tasmota_logger.debug(
-                                "power on successful for %s attempting connection in %s seconds"
+                                "power on successful for %s attempting connection in %s "
+                                "seconds"
                                 % (plug["ip"], plug.get("autoConnectDelay", "0"))
                             )
                             if (
@@ -988,7 +992,8 @@ class tasmotaPlugin(
                     db = sqlite3.connect(self.energy_db_path)
                     cursor = db.cursor()
                     cursor.execute(
-                        """INSERT INTO energy_data(ip, idx, timestamp, current, power, total, voltage) VALUES(?,?,?,?,?,?,?)""",
+                        "INSERT INTO energy_data(ip, idx, timestamp, current, power, "
+                        "total, voltage) VALUES(?,?,?,?,?,?,?)",
                         [plugip, plugidx, today.isoformat(" "), c, p, t, v],
                     )
                     db.commit()
@@ -1011,7 +1016,8 @@ class tasmotaPlugin(
                         db = sqlite3.connect(self.sensor_db_path)
                         cursor = db.cursor()
                         cursor.execute(
-                            """INSERT INTO sensor_data(ip, idx, timestamp, temperature, humidity) VALUES(?,?,?,?,?)""",
+                            "INSERT INTO sensor_data(ip, idx, timestamp, temperature, "
+                            "humidity) VALUES(?,?,?,?,?)",
                             [plugip, plugidx, today.isoformat(" "), t, h],
                         )
                         db.commit()
@@ -1149,7 +1155,9 @@ class tasmotaPlugin(
 
         if command == "turnOn":
             self.turn_on("{ip}".format(**data), "{idx}".format(**data))
-        # return flask.jsonify(self.check_status("{ip}".format(**data), "{idx}".format(**data)))
+        # return flask.jsonify(
+        #     self.check_status("{ip}".format(**data), "{idx}".format(**data))
+        # )
         elif command == "turnOff":
             # Manual power off can be disabled per device; enforced here too, not
             # only in the UI. Automation calls turn_off directly and still works.
@@ -1165,7 +1173,9 @@ class tasmotaPlugin(
                     "Manual power off is disabled for this device", 403
                 )
             self.turn_off("{ip}".format(**data), "{idx}".format(**data))
-        # return flask.jsonify(self.check_status("{ip}".format(**data), "{idx}".format(**data)))
+        # return flask.jsonify(
+        #     self.check_status("{ip}".format(**data), "{idx}".format(**data))
+        # )
         elif command == "setDimmer":
             try:
                 value = int(data["value"])
@@ -1313,7 +1323,8 @@ class tasmotaPlugin(
                         params={
                             "user": plug["username"],
                             "password": plug["password"],
-                            "cmnd": "backlog dimmer {}; color2 {},{},{}; white {}; power{} on".format(
+                            "cmnd": "backlog dimmer {}; color2 {},{},{}; white {}; "
+                            "power{} on".format(
                                 led_data["LEDBrightness"],
                                 led_data["LEDRed"],
                                 led_data["LEDGreen"],
@@ -1391,8 +1402,8 @@ class tasmotaPlugin(
                     ):
                         if cmd.startswith("M80"):
                             self._tasmota_logger.debug(
-                                "Received M80 command, attempting power on of %s index %s."
-                                % (plugip, plugidx)
+                                "Received M80 command, attempting power on of %s index "
+                                "%s." % (plugip, plugidx)
                             )
                             t = threading.Timer(
                                 int(plug["gcodeOnDelay"]), self.gcode_on, [plug]
@@ -1402,8 +1413,8 @@ class tasmotaPlugin(
                             return
                         elif cmd.startswith("M81"):
                             self._tasmota_logger.debug(
-                                "Received M81 command, attempting power off of %s index %s."
-                                % (plugip, plugidx)
+                                "Received M81 command, attempting power off of %s index "
+                                "%s." % (plugip, plugidx)
                             )
                             t = threading.Timer(
                                 int(plug["gcodeOffDelay"]), self.gcode_off, [plug]
@@ -1568,8 +1579,8 @@ class tasmotaPlugin(
             return
 
         self._tasmota_logger.debug(
-            "Idle timeout reached after %s minute(s). Turning heaters off prior to powering off plugs."
-            % self.idleTimeout
+            "Idle timeout reached after %s minute(s). Turning heaters off prior to "
+            "powering off plugs." % self.idleTimeout
         )
         if self._wait_for_heaters():
             self._tasmota_logger.debug("Heaters below temperature.")
@@ -1967,7 +1978,8 @@ class tasmotaPlugin(
                 "repo": "OctoPrint-Tasmota",
                 "current": self._plugin_version,
                 # Pre-releases are offered only on the pre-release channel; its key must
-                # differ from the stable branch, or OctoPrint treats the channel as stable.
+                # differ from the stable branch, or OctoPrint treats the channel as
+                # stable.
                 "stable_branch": {
                     "name": "Stable",
                     "branch": "master",
@@ -1980,7 +1992,7 @@ class tasmotaPlugin(
                         "commitish": ["master", "dev"],
                     }
                 ],
-                "pip": "https://github.com/Ajimaru/OctoPrint-Tasmota/archive/{target_version}.zip",
+                "pip": "https://github.com/Ajimaru/OctoPrint-Tasmota/archive/{target_version}.zip",  # noqa: E501
             }
         }
 
@@ -2003,8 +2015,16 @@ def __plugin_load__():
     __plugin_hooks__ = {
         "octoprint.comm.protocol.gcode.queuing": __plugin_implementation__.processGCODE,
         "octoprint.comm.protocol.gcode.received": __plugin_implementation__.process_echo,
-        "octoprint.comm.protocol.atcommand.sending": __plugin_implementation__.processAtCommand,
-        "octoprint.comm.protocol.temperatures.received": __plugin_implementation__.monitor_temperatures,
-        "octoprint.access.permissions": __plugin_implementation__.get_additional_permissions,
-        "octoprint.plugin.softwareupdate.check_config": __plugin_implementation__.get_update_information,
+        "octoprint.comm.protocol.atcommand.sending": (
+            __plugin_implementation__.processAtCommand
+        ),
+        "octoprint.comm.protocol.temperatures.received": (
+            __plugin_implementation__.monitor_temperatures
+        ),
+        "octoprint.access.permissions": (
+            __plugin_implementation__.get_additional_permissions
+        ),
+        "octoprint.plugin.softwareupdate.check_config": (
+            __plugin_implementation__.get_update_information
+        ),
     }

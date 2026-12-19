@@ -414,7 +414,8 @@ def test_temperature_monitor_checks_in_the_background(make_plugin, timers):
     assert (timers[0].function, timers[0].args) == (plugin.check_temps, [temps])
 
 
-# --- automatic power off -----------------------------------------------------------------
+# --- automatic power off
+# -----------------------------------------------------------------
 
 
 def test_idle_timer_start_stop_and_reset(make_plugin):
