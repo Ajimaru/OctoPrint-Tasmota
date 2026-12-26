@@ -2,9 +2,10 @@
 
 # Configuration
 
-The settings are under **OctoPrint Settings → Tasmota**. The upper part lists your devices;
-the lower part holds the options that apply to all of them. Each device has its own options
-in the **Tasmota Editor**.
+The settings are under **OctoPrint Settings → Tasmota**, on the **Settings** tab. The upper
+part lists your devices; the lower part holds the options that apply to all of them. Each
+device has its own options in the **Tasmota Editor**. The **Info** tab links to this wiki and
+names the original maintainer.
 
 <img src="../assets/img/settings.png" width="640" alt="Tasmota settings with device list and general options">
 

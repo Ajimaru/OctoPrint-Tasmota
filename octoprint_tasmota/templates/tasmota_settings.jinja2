@@ -14,421 +14,460 @@
     <small style="font-size: 12px">{{ _("Version") }}: {{ plugin_tasmota_version }}</small>
 </h2>
 <hr>
-<h5 class="tasmota_section">{{ _("Devices") }}</h5>
-<table class="table table-condensed">
-    <thead>
-        <tr>
-            <td>{{ _("Plug") }}</td>
-            <td style="text-align:center">{{ _("Options") }}</td>
-            <td style="text-align:center">
-                <div class="btn-group">
-                    <button class="btn btn-mini" data-bind="click: addPlug">
-                        <i class="icon icon-plus" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </td>
-        </tr>
-    </thead>
-    <tbody data-bind="sortable: { data: settings.settings.plugins.tasmota.arrSmartplugs, options: { cancel: '.unsortable', handle: '.move_plug', axis: 'y'} }">
-        <tr data-bind="attr: {title: ip}">
-            <td>
-                <span data-bind="text: label" />
-            </td>
-            <td style="text-align:center">
-                <i class="icon"
-                   data-bind="css: {'icon-check': automaticShutdownEnabled(),'icon-check-empty': !automaticShutdownEnabled()}"
-                   title="{{ _('Automatic Power Off') }}" />
-                <i class="icon"
-                   data-bind="css: {'icon-check': displayWarning(),'icon-check-empty': !displayWarning()}"
-                   title="{{ _('Warning Prompt') }}" />
-                <i class="icon"
-                   data-bind="css: {'icon-check': warnPrinting(),'icon-check-empty': !warnPrinting()}"
-                   title="{{ _('Warn While Printing') }}" />
-                <i class="icon"
-                   data-bind="css: {'icon-check': thermal_runaway(),'icon-check-empty': !thermal_runaway()}"
-                   title="{{ _('Thermal Runaway') }}" />
-                <i class="icon"
-                   data-bind="css: {'icon-check': autoConnect(),'icon-check-empty': !autoConnect()}"
-                   title="{{ _('Auto Connect') }}" />
-                <i class="icon"
-                   data-bind="css: {'icon-check': autoDisconnect(),'icon-check-empty': !autoDisconnect()}"
-                   title="{{ _('Auto Disconnect') }}" />
-                <i class="icon"
-                   data-bind="css: {'icon-check': gcodeEnabled(),'icon-check-empty': !gcodeEnabled()}"
-                   title="{{ _('GCODE Trigger') }}" />
-                <i class="icon"
-                   data-bind="css: {'icon-check': sysCmdOn(),'icon-check-empty': !sysCmdOn()}"
-                   title="{{ _('Run System Command On') }}" />
-                <i class="icon"
-                   data-bind="css: {'icon-check': sysCmdOff(),'icon-check-empty': !sysCmdOff()}"
-                   title="{{ _('Run System Command Off') }}" />
-            </td>
-            <td style="text-align:center">
-                <div class="btn-group">
-                    <button class="btn btn-mini move_plug">
-                        <i class="icon icon-move" aria-hidden="true"></i>
-                    </button>
-                    <button class="btn btn-mini" data-bind="click: $root.editPlug">
-                        <i class="icon icon-pencil" aria-hidden="true"></i>
-                    </button>
-                    <button class="btn btn-mini btn-danger"
-                            data-bind="click: $root.removePlug">
-                        <i class="icon icon-trash" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </td>
-        </tr>
-    </tbody>
-</table>
+<ul class="nav nav-tabs" id="tasmota_settings_tabs">
+    <li class="active">
+        <a href="#tasmota_settings_tab_settings" data-toggle="tab">{{ _("Settings") }}</a>
+    </li>
+    <li>
+        <a href="#tasmota_settings_tab_info" data-toggle="tab">{{ _("Info") }}</a>
+    </li>
+</ul>
+<div class="tab-content">
+    <div class="tab-pane active" id="tasmota_settings_tab_settings">
+        <h5 class="tasmota_section">{{ _("Devices") }}</h5>
+        <table class="table table-condensed">
+            <thead>
+                <tr>
+                    <td>{{ _("Plug") }}</td>
+                    <td style="text-align:center">{{ _("Options") }}</td>
+                    <td style="text-align:center">
+                        <div class="btn-group">
+                            <button class="btn btn-mini" data-bind="click: addPlug">
+                                <i class="icon icon-plus" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </thead>
+            <tbody data-bind="sortable: { data: settings.settings.plugins.tasmota.arrSmartplugs, options: { cancel: '.unsortable', handle: '.move_plug', axis: 'y'} }">
+                <tr data-bind="attr: {title: ip}">
+                    <td>
+                        <span data-bind="text: label" />
+                    </td>
+                    <td style="text-align:center">
+                        <i class="icon"
+                           data-bind="css: {'icon-check': automaticShutdownEnabled(),'icon-check-empty': !automaticShutdownEnabled()}"
+                           title="{{ _('Automatic Power Off') }}" />
+                        <i class="icon"
+                           data-bind="css: {'icon-check': displayWarning(),'icon-check-empty': !displayWarning()}"
+                           title="{{ _('Warning Prompt') }}" />
+                        <i class="icon"
+                           data-bind="css: {'icon-check': warnPrinting(),'icon-check-empty': !warnPrinting()}"
+                           title="{{ _('Warn While Printing') }}" />
+                        <i class="icon"
+                           data-bind="css: {'icon-check': thermal_runaway(),'icon-check-empty': !thermal_runaway()}"
+                           title="{{ _('Thermal Runaway') }}" />
+                        <i class="icon"
+                           data-bind="css: {'icon-check': autoConnect(),'icon-check-empty': !autoConnect()}"
+                           title="{{ _('Auto Connect') }}" />
+                        <i class="icon"
+                           data-bind="css: {'icon-check': autoDisconnect(),'icon-check-empty': !autoDisconnect()}"
+                           title="{{ _('Auto Disconnect') }}" />
+                        <i class="icon"
+                           data-bind="css: {'icon-check': gcodeEnabled(),'icon-check-empty': !gcodeEnabled()}"
+                           title="{{ _('GCODE Trigger') }}" />
+                        <i class="icon"
+                           data-bind="css: {'icon-check': sysCmdOn(),'icon-check-empty': !sysCmdOn()}"
+                           title="{{ _('Run System Command On') }}" />
+                        <i class="icon"
+                           data-bind="css: {'icon-check': sysCmdOff(),'icon-check-empty': !sysCmdOff()}"
+                           title="{{ _('Run System Command Off') }}" />
+                    </td>
+                    <td style="text-align:center">
+                        <div class="btn-group">
+                            <button class="btn btn-mini move_plug">
+                                <i class="icon icon-move" aria-hidden="true"></i>
+                            </button>
+                            <button class="btn btn-mini"
+                                    data-bind="click: $root.editPlug">
+                                <i class="icon icon-pencil" aria-hidden="true"></i>
+                            </button>
+                            <button class="btn btn-mini btn-danger"
+                                    data-bind="click: $root.removePlug">
+                                <i class="icon icon-trash" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
 
-<div class="row-fluid">
-    <div class="span6">
-        <h5 class="tasmota_section">{{ _("Power on") }}</h5>
         <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.event_on_upload_monitoring" />
-                        {{ _("Upload Event Monitoring") }}{{ help(_('When enabled auto power on enabled devices when file is uploaded to OctoPrint with the option to automatically start printing.')) }}
-                    </label>
-                    <label class="checkbox"
-                           data-bind="visible: settings.settings.plugins.tasmota.event_on_upload_monitoring()"
-                           style="margin-left: 20px">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.event_on_upload_monitoring_always" />
-                        {{ _("Include uploads via web interface") }}{{ help(_('Enable to auto power on when uploading via the web interface rather than from a Slicer with the option to automatically start.')) }}
-                    </label>
-                    <label class="checkbox"
-                           data-bind="visible: settings.settings.plugins.tasmota.event_on_upload_monitoring_always()"
-                           style="margin-left: 20px">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.event_on_upload_monitoring_start_print" />
-                        {{ _("Automatically start print after on") }}{{ help(_('Enable to automatically start the print after the Tasmota device is powered on and printer auto connects.')) }}
-                    </label>
+            <div class="span6">
+                <h5 class="tasmota_section">{{ _("Power on") }}</h5>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.event_on_upload_monitoring" />
+                                {{ _("Upload Event Monitoring") }}{{ help(_('When enabled auto power on enabled devices when file is uploaded to OctoPrint with the option to automatically start printing.')) }}
+                            </label>
+                            <label class="checkbox"
+                                   data-bind="visible: settings.settings.plugins.tasmota.event_on_upload_monitoring()"
+                                   style="margin-left: 20px">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.event_on_upload_monitoring_always" />
+                                {{ _("Include uploads via web interface") }}{{ help(_('Enable to auto power on when uploading via the web interface rather than from a Slicer with the option to automatically start.')) }}
+                            </label>
+                            <label class="checkbox"
+                                   data-bind="visible: settings.settings.plugins.tasmota.event_on_upload_monitoring_always()"
+                                   style="margin-left: 20px">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.event_on_upload_monitoring_start_print" />
+                                {{ _("Automatically start print after on") }}{{ help(_('Enable to automatically start the print after the Tasmota device is powered on and printer auto connects.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.event_on_connecting_monitoring" />
-                        {{ _("Connect Event Monitoring") }}{{ help(_('When enabled auto power on enabled devices when the Connect button is pressed in OctoPrint.')) }}
-                    </label>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.event_on_connecting_monitoring" />
+                                {{ _("Connect Event Monitoring") }}{{ help(_('When enabled auto power on enabled devices when the Connect button is pressed in OctoPrint.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <h5 class="tasmota_section">{{ _("Power off") }}</h5>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.event_on_error_monitoring" />
-                        {{ _("Error Event Monitoring") }}{{ help(_('When enabled if printer reports an error relays with the option enabled will be automatically powered off.')) }}
-                    </label>
+                <h5 class="tasmota_section">{{ _("Power off") }}</h5>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.event_on_error_monitoring" />
+                                {{ _("Error Event Monitoring") }}{{ help(_('When enabled if printer reports an error relays with the option enabled will be automatically powered off.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.event_on_disconnect_monitoring" />
-                        {{ _("Disconnect Event Monitoring") }}{{ help(_('When enabled if printer becomes disconnected relays with the option enabled will be automatically powered off.')) }}
-                    </label>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.event_on_disconnect_monitoring" />
+                                {{ _("Disconnect Event Monitoring") }}{{ help(_('When enabled if printer becomes disconnected relays with the option enabled will be automatically powered off.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.event_off_wait_for_heaters, enable: settings.settings.plugins.tasmota.event_on_error_monitoring() || settings.settings.plugins.tasmota.event_on_disconnect_monitoring()" />
-                        {{ _("Let heaters cool down first") }}{{ help(_('Wait for the heaters to cool below the idle target temperature before powering off on an error or disconnect, to avoid heat creep in the hotend. Thermal runaway always powers off immediately.')) }}
-                    </label>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.event_off_wait_for_heaters, enable: settings.settings.plugins.tasmota.event_on_error_monitoring() || settings.settings.plugins.tasmota.event_on_disconnect_monitoring()" />
+                                {{ _("Let heaters cool down first") }}{{ help(_('Wait for the heaters to cool below the idle target temperature before powering off on an error or disconnect, to avoid heat creep in the hotend. Thermal runaway always powers off immediately.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.event_on_shutdown_monitoring" />
-                        {{ _("Shutdown Event Monitoring") }}{{ help(_('When enabled, relays with the option enabled are powered off when OctoPrint shuts down.')) }}
-                    </label>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.event_on_shutdown_monitoring" />
+                                {{ _("Shutdown Event Monitoring") }}{{ help(_('When enabled, relays with the option enabled are powered off when OctoPrint shuts down.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <h5 class="tasmota_section">{{ _("Power off when idle") }}</h5>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.powerOffWhenIdle" />
-                        {{ _("Power Off on Idle") }}{{ help(_('Automatically power off all relays with the option Off on Idle enabled after configured idle timeout, target temperature is reached, and timelapse is completed.')) }}
-                    </label>
+                <h5 class="tasmota_section">{{ _("Power off when idle") }}</h5>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.powerOffWhenIdle" />
+                                {{ _("Power Off on Idle") }}{{ help(_('Automatically power off all relays with the option Off on Idle enabled after configured idle timeout, target temperature is reached, and timelapse is completed.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Abort Power Off Timeout") }}{{ help(_('Pop up will be displayed for this amount of time to allow for delaying power off of relays.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               class="input-mini text-right"
-                               data-bind="value: settings.settings.plugins.tasmota.abortTimeout, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
-                               disabled />
-                        <span class="add-on">{{ _("secs") }}</span>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Abort Power Off Timeout") }}{{ help(_('Pop up will be displayed for this amount of time to allow for delaying power off of relays.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       class="input-mini text-right"
+                                       data-bind="value: settings.settings.plugins.tasmota.abortTimeout, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
+                                       disabled />
+                                <span class="add-on">{{ _("secs") }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Idle Timeout") }}{{ help(_('Amount of time that will lapse before printer is considered idle and relays will be powered off.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       class="input-mini text-right"
+                                       data-bind="value: settings.settings.plugins.tasmota.idleTimeout, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
+                                       disabled />
+                                <span class="add-on">{{ _("mins") }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Idle Target Temperature") }}{{ help(_('Power off will be delayed until all heaters reach this temperature.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       class="input-mini text-right"
+                                       data-bind="value: settings.settings.plugins.tasmota.idleTimeoutWaitTemp, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
+                                       disabled />
+                                <span class="add-on">{{ _("degs") }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
+                    <div class="control-group">
+                        <label class="control-label">{{ _("GCode Commands to Ignore for Idle") }}{{ help(_('Comma separated list of gcode commands to ignore for determining printer idle state.')) }}</label>
+                        <div class="controls">
+                            <input type="text"
+                                   class="input-block-level"
+                                   data-bind="value: settings.settings.plugins.tasmota.idleIgnoreCommands, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
+                                   disabled />
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
+                    <div class="control-group">
+                        <label class="control-label">{{ _("Heaters to Ignore for Idle") }}{{ help(_('Comma separated list of heaters to ignore for idle temperature. ie, for Prusa MK4 include X.')) }}</label>
+                        <div class="controls">
+                            <input type="text"
+                                   class="input-block-level"
+                                   data-bind="value: settings.settings.plugins.tasmota.idleIgnoreHeaters, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
+                                   disabled />
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.idleWaitForTimelapse" />
+                                {{ _("Wait for Timelapse") }}{{ help(_('When enabled idle power off will wait for timelapse to complete before powering off. Uncheck this to not wait, helpful for very long prints and timelapse rendering.')) }}
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Idle Timeout") }}{{ help(_('Amount of time that will lapse before printer is considered idle and relays will be powered off.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               class="input-mini text-right"
-                               data-bind="value: settings.settings.plugins.tasmota.idleTimeout, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
-                               disabled />
-                        <span class="add-on">{{ _("mins") }}</span>
+            <div class="span6">
+                <h5 class="tasmota_section">{{ _("Thermal runaway") }}</h5>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.thermal_runaway_monitoring" />
+                                {{ _("Enable thermal runaway monitoring.") }}{{ help(_('When enabled if temperatures exceed configured maximums enabled relay will be powered off.')) }}
+                            </label>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Idle Target Temperature") }}{{ help(_('Power off will be delayed until all heaters reach this temperature.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               class="input-mini text-right"
-                               data-bind="value: settings.settings.plugins.tasmota.idleTimeoutWaitTemp, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
-                               disabled />
-                        <span class="add-on">{{ _("degs") }}</span>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.thermal_runaway_monitoring()">
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Max Bed Temp") }}{{ help(_('Maximum temperature bed can reach before automatic power off is triggered.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       min="0"
+                                       class="input input-mini"
+                                       data-bind="value: settings.settings.plugins.tasmota.thermal_runaway_max_bed, enable: settings.settings.plugins.tasmota.thermal_runaway_monitoring()"
+                                       disabled />
+                                <span class="add-on">{{ _("degs") }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Max Extruder Temp") }}{{ help(_('Maximum temperature extruders can reach before automatic power off is triggered.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       min="0"
+                                       class="input input-mini"
+                                       data-bind="value: settings.settings.plugins.tasmota.thermal_runaway_max_extruder, enable: settings.settings.plugins.tasmota.thermal_runaway_monitoring()"
+                                       disabled />
+                                <span class="add-on">{{ _("degs") }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
-            <div class="control-group">
-                <label class="control-label">{{ _("GCode Commands to Ignore for Idle") }}{{ help(_('Comma separated list of gcode commands to ignore for determining printer idle state.')) }}</label>
-                <div class="controls">
-                    <input type="text"
-                           class="input-block-level"
-                           data-bind="value: settings.settings.plugins.tasmota.idleIgnoreCommands, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
-                           disabled />
+                <h5 class="tasmota_section">{{ _("Status polling") }}</h5>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.polling_enabled" />
+                                {{ _("Enable polling of status.") }}{{ help(_('When enabled the status of relays will be checked based on the Polling Interval supplied.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
-            <div class="control-group">
-                <label class="control-label">{{ _("Heaters to Ignore for Idle") }}{{ help(_('Comma separated list of heaters to ignore for idle temperature. ie, for Prusa MK4 include X.')) }}</label>
-                <div class="controls">
-                    <input type="text"
-                           class="input-block-level"
-                           data-bind="value: settings.settings.plugins.tasmota.idleIgnoreHeaters, enable: settings.settings.plugins.tasmota.powerOffWhenIdle()"
-                           disabled />
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.polling_enabled()">
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Polling Interval") }}{{ help(_('How long to wait between status checks of all relays when polling is enabled.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       min="0"
+                                       class="input input-mini"
+                                       data-bind="value: settings.settings.plugins.tasmota.polling_interval, enable: settings.settings.plugins.tasmota.polling_enabled"
+                                       disabled />
+                                <span class="add-on">{{ _("mins") }}</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.powerOffWhenIdle()">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.idleWaitForTimelapse" />
-                        {{ _("Wait for Timelapse") }}{{ help(_('When enabled idle power off will wait for timelapse to complete before powering off. Uncheck this to not wait, helpful for very long prints and timelapse rendering.')) }}
-                    </label>
+                <h5 class="tasmota_section">{{ _("Keepalive") }}</h5>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.keepalive_enabled" />
+                                {{ _("Enable keepalive.") }}{{ help(_('Periodically send a command to the selected devices, so a watchdog rule on the device can cut power when OctoPrint stops checking in.')) }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.keepalive_enabled()">
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Keepalive Interval") }}{{ help(_('Time between keepalive commands. Must be shorter than the timeout of the rule on the device.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       min="0"
+                                       step="0.5"
+                                       class="input input-mini"
+                                       data-bind="value: settings.settings.plugins.tasmota.keepalive_interval" />
+                                <span class="add-on">{{ _("mins") }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Keepalive Command") }}{{ help(_('Command sent to the device, for example Event KEEPALIVE=1')) }}</label>
+                        <div class="controls">
+                            <input type="text"
+                                   class="input-block-level"
+                                   data-bind="value: settings.settings.plugins.tasmota.keepalive_command" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid"
+                     data-bind="visible: settings.settings.plugins.tasmota.keepalive_enabled()">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.keepalive_only_while_printing" />
+                                {{ _("Only while printing.") }}{{ help(_('Only send keepalive commands while a print is running.')) }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <h5 class="tasmota_section">{{ _("Energy") }}</h5>
+                <div class="row-fluid">
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Cost per kWh") }}{{ help(_('Amount used to multiply total kWh by to estimate power cost. Leave 0 if you do not have a power reporting device.')) }}</label>
+                        <div class="controls">
+                            <input type="number"
+                                   min="0"
+                                   step="0.1"
+                                   class="input input-mini"
+                                   data-bind="value: settings.settings.plugins.tasmota.cost_rate" />
+                        </div>
+                    </div>
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Data Retention") }}{{ help(_('Delete energy and sensor readings older than this many days. 0 keeps all readings.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       min="0"
+                                       step="1"
+                                       class="input input-mini"
+                                       data-bind="value: settings.settings.plugins.tasmota.data_retention_days" />
+                                <span class="add-on">{{ _("days") }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h5 class="tasmota_section">{{ _("Advanced") }}</h5>
+                <div class="row-fluid">
+                    <div class="control-group span6">
+                        <label class="control-label">{{ _("Request Timeout") }}{{ help(_('How many seconds to wait for responses from tasmota device before it is considered offline.')) }}</label>
+                        <div class="controls">
+                            <div class="input-append">
+                                <input type="number"
+                                       min="3"
+                                       class="input input-mini"
+                                       data-bind="value: settings.settings.plugins.tasmota.request_timeout" />
+                                <span class="add-on">{{ _("secs") }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="control-group">
+                        <div class="controls">
+                            <label class="checkbox">
+                                <input type="checkbox"
+                                       data-bind="checked: settings.settings.plugins.tasmota.debug_logging" />
+                                {{ _("Enable debug logging.") }}{{ help(_('Report additional information in plugin_tasmota_debug.log for troubleshooting.')) }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-    <div class="span6">
-        <h5 class="tasmota_section">{{ _("Thermal runaway") }}</h5>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.thermal_runaway_monitoring" />
-                        {{ _("Enable thermal runaway monitoring.") }}{{ help(_('When enabled if temperatures exceed configured maximums enabled relay will be powered off.')) }}
-                    </label>
-                </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.thermal_runaway_monitoring()">
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Max Bed Temp") }}{{ help(_('Maximum temperature bed can reach before automatic power off is triggered.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               min="0"
-                               class="input input-mini"
-                               data-bind="value: settings.settings.plugins.tasmota.thermal_runaway_max_bed, enable: settings.settings.plugins.tasmota.thermal_runaway_monitoring()"
-                               disabled />
-                        <span class="add-on">{{ _("degs") }}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Max Extruder Temp") }}{{ help(_('Maximum temperature extruders can reach before automatic power off is triggered.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               min="0"
-                               class="input input-mini"
-                               data-bind="value: settings.settings.plugins.tasmota.thermal_runaway_max_extruder, enable: settings.settings.plugins.tasmota.thermal_runaway_monitoring()"
-                               disabled />
-                        <span class="add-on">{{ _("degs") }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <h5 class="tasmota_section">{{ _("Status polling") }}</h5>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.polling_enabled" />
-                        {{ _("Enable polling of status.") }}{{ help(_('When enabled the status of relays will be checked based on the Polling Interval supplied.')) }}
-                    </label>
-                </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.polling_enabled()">
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Polling Interval") }}{{ help(_('How long to wait between status checks of all relays when polling is enabled.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               min="0"
-                               class="input input-mini"
-                               data-bind="value: settings.settings.plugins.tasmota.polling_interval, enable: settings.settings.plugins.tasmota.polling_enabled"
-                               disabled />
-                        <span class="add-on">{{ _("mins") }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <h5 class="tasmota_section">{{ _("Keepalive") }}</h5>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.keepalive_enabled" />
-                        {{ _("Enable keepalive.") }}{{ help(_('Periodically send a command to the selected devices, so a watchdog rule on the device can cut power when OctoPrint stops checking in.')) }}
-                    </label>
-                </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.keepalive_enabled()">
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Keepalive Interval") }}{{ help(_('Time between keepalive commands. Must be shorter than the timeout of the rule on the device.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               min="0"
-                               step="0.5"
-                               class="input input-mini"
-                               data-bind="value: settings.settings.plugins.tasmota.keepalive_interval" />
-                        <span class="add-on">{{ _("mins") }}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Keepalive Command") }}{{ help(_('Command sent to the device, for example Event KEEPALIVE=1')) }}</label>
-                <div class="controls">
-                    <input type="text"
-                           class="input-block-level"
-                           data-bind="value: settings.settings.plugins.tasmota.keepalive_command" />
-                </div>
-            </div>
-        </div>
-        <div class="row-fluid"
-             data-bind="visible: settings.settings.plugins.tasmota.keepalive_enabled()">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.keepalive_only_while_printing" />
-                        {{ _("Only while printing.") }}{{ help(_('Only send keepalive commands while a print is running.')) }}
-                    </label>
-                </div>
-            </div>
-        </div>
-        <h5 class="tasmota_section">{{ _("Energy") }}</h5>
-        <div class="row-fluid">
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Cost per kWh") }}{{ help(_('Amount used to multiply total kWh by to estimate power cost. Leave 0 if you do not have a power reporting device.')) }}</label>
-                <div class="controls">
-                    <input type="number"
-                           min="0"
-                           step="0.1"
-                           class="input input-mini"
-                           data-bind="value: settings.settings.plugins.tasmota.cost_rate" />
-                </div>
-            </div>
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Data Retention") }}{{ help(_('Delete energy and sensor readings older than this many days. 0 keeps all readings.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               min="0"
-                               step="1"
-                               class="input input-mini"
-                               data-bind="value: settings.settings.plugins.tasmota.data_retention_days" />
-                        <span class="add-on">{{ _("days") }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <h5 class="tasmota_section">{{ _("Advanced") }}</h5>
-        <div class="row-fluid">
-            <div class="control-group span6">
-                <label class="control-label">{{ _("Request Timeout") }}{{ help(_('How many seconds to wait for responses from tasmota device before it is considered offline.')) }}</label>
-                <div class="controls">
-                    <div class="input-append">
-                        <input type="number"
-                               min="3"
-                               class="input input-mini"
-                               data-bind="value: settings.settings.plugins.tasmota.request_timeout" />
-                        <span class="add-on">{{ _("secs") }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row-fluid">
-            <div class="control-group">
-                <div class="controls">
-                    <label class="checkbox">
-                        <input type="checkbox"
-                               data-bind="checked: settings.settings.plugins.tasmota.debug_logging" />
-                        {{ _("Enable debug logging.") }}{{ help(_('Report additional information in plugin_tasmota_debug.log for troubleshooting.')) }}
-                    </label>
-                </div>
-            </div>
-        </div>
+    <div class="tab-pane" id="tasmota_settings_tab_info">
+        <h5 class="tasmota_section">{{ _("Documentation") }}</h5>
+        <ul>
+            <li>
+                <a href="https://github.com/Ajimaru/OctoPrint-Tasmota/wiki/Configuration"
+                   target="_blank"
+                   rel="noopener noreferrer">{{ _("Configuration") }}</a>:
+                {{ _("what each setting does") }}
+            </li>
+            <li>
+                <a href="https://github.com/Ajimaru/OctoPrint-Tasmota/wiki/User-Guide"
+                   target="_blank"
+                   rel="noopener noreferrer">{{ _("User Guide") }}</a>:
+                {{ _("how to use the plugin") }}
+            </li>
+        </ul>
+        <h5 class="tasmota_section">{{ _("About this fork") }}</h5>
+        <p>{{ _("This plugin builds on the work of its original maintainers:") }}</p>
+        <ul>
+            <li>
+                {{ _("Forked from") }}: <a href="https://github.com/jneilliii/OctoPrint-Tasmota"
+                                           target="_blank"
+                                           rel="noopener noreferrer">OctoPrint-Tasmota</a> – <strong>jneilliii</strong>
+            </li>
+        </ul>
     </div>
 </div>
 

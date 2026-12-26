@@ -26,7 +26,7 @@
 	min-height: 460px;
 }
 
-#settings_plugin_tasmota > table > thead > tr > th, #settings_plugin_tasmota > table > tbody > tr > td {
+#tasmota_settings_tab_settings > table > thead > tr > th, #tasmota_settings_tab_settings > table > tbody > tr > td {
 	border-bottom: 1px solid #ddd;
 	border-top: 1px solid #ddd;
 }
