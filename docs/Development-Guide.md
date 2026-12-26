@@ -44,6 +44,7 @@ and loads it on OctoPrint 1.x and 2.x.
 | `octoprint_tasmota/__init__.py`            | The whole plugin: settings, events, hooks, device HTTP calls, idle timer, API. |
 | `octoprint_tasmota/static/js/tasmota.js`   | View model: navbar buttons, settings, device editor, energy graph.            |
 | `octoprint_tasmota/static/js/ko.iconpicker.js` | Knockout binding for the icon picker.                                     |
+| `octoprint_tasmota/static/js/settings_help.js` | The "?" icons with help texts in the settings (`help()` macro in the template). |
 | `octoprint_tasmota/static/vendor/`         | Bundled third-party JS, CSS and fonts (Plotly, icon picker).                   |
 | `octoprint_tasmota/templates/`             | Navbar, sidebar, tab and settings templates.                                   |
 | `translations/`                            | Babel catalogs (see `translations/README.txt`).                                |

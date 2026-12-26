@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-26 11:13+0100\n"
+"POT-Creation-Date: 2026-12-26 12:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: octoprint_tasmota/__init__.py:2048
+#: octoprint_tasmota/__init__.py:2050
 msgid "Allows control of configured devices."
 msgstr ""
 
-#: octoprint_tasmota/__init__.py:2057
+#: octoprint_tasmota/__init__.py:2059
 msgid "Allows seeing UI elements like the graphing tab and navbar buttons."
 msgstr ""
 
@@ -188,707 +188,707 @@ msgstr ""
 msgid "Proceed"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:8
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:14
 msgid "Version"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:14
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:20
 msgid "Plug"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:15
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:21
 msgid "Options"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:33
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:39
 msgid "Automatic Power Off"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:36
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:778
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:42
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:631
 msgid "Warning Prompt"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:39
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:790
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:45
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:640
 msgid "Warn While Printing"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:42
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:693
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:48
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:564
 msgid "Thermal Runaway"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:45
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:731
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:51
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:593
 msgid "Auto Connect"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:48
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:748
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:54
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:607
 msgid "Auto Disconnect"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:51
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:57
 msgid "GCODE Trigger"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:54
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:60
 msgid "Run System Command On"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:57
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:63
 msgid "Run System Command Off"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:86
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:91
+msgid "Enable thermal runaway monitoring."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:91
 msgid ""
 "When enabled if temperatures exceed configured maximums enabled relay "
 "will be powered off."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:87
-msgid "Enable thermal runaway monitoring."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:95
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:99
 msgid "Max Bed Temp"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:100
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:99
 msgid "Maximum temperature bed can reach before automatic power off is triggered."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:106
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:122
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:435
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:107
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:120
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:382
 msgid "degs"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:111
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:112
 msgid "Max Extruder Temp"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:116
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:112
 msgid ""
 "Maximum temperature extruders can reach before automatic power off is "
 "triggered."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:132
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:131
+msgid "Error Event Monitoring"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:131
 msgid ""
 "When enabled if printer reports an error relays with the option enabled "
 "will be automatically powered off."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:135
-msgid "Error Event Monitoring"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:142
+msgid "Disconnect Event Monitoring"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:145
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:142
 msgid ""
 "When enabled if printer becomes disconnected relays with the option "
 "enabled will be automatically powered off."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:148
-msgid "Disconnect Event Monitoring"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:153
+msgid "Let heaters cool down first"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:158
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:153
 msgid ""
 "Wait for the heaters to cool below the idle target temperature before "
 "powering off on an error or disconnect, to avoid heat creep in the "
 "hotend. Thermal runaway always powers off immediately."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:161
-msgid "Let heaters cool down first"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:164
+msgid "Shutdown Event Monitoring"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:171
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:164
 msgid ""
 "When enabled, relays with the option enabled are powered off when "
 "OctoPrint shuts down."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:174
-msgid "Shutdown Event Monitoring"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:175
+msgid "Upload Event Monitoring"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:184
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:175
 msgid ""
 "When enabled auto power on enabled devices when file is uploaded to "
 "OctoPrint with the option to automatically start printing."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:187
-msgid "Upload Event Monitoring"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:182
+msgid "Include uploads via web interface"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:193
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:182
 msgid ""
 "Enable to auto power on when uploading via the web interface rather than "
 "from a Slicer with the option to automatically start."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:196
-msgid "Include uploads via web interface"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:189
+msgid "Automatically start print after on"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:202
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:189
 msgid ""
 "Enable to automatically start the print after the Tasmota device is "
 "powered on and printer auto connects."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:205
-msgid "Automatically start print after on"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:200
+msgid "Connect Event Monitoring"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:215
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:200
 msgid ""
 "When enabled auto power on enabled devices when the Connect button is "
 "pressed in OctoPrint."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:218
-msgid "Connect Event Monitoring"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:211
+msgid "Enable polling of status."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:228
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:211
 msgid ""
 "When enabled the status of relays will be checked based on the Polling "
 "Interval supplied."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:231
-msgid "Enable polling of status."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:239
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:219
 msgid "Polling Interval"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:244
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:219
 msgid ""
 "How long to wait between status checks of all relays when polling is "
 "enabled."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:250
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:282
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:417
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:227
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:254
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:367
 msgid "mins"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:260
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:238
+msgid "Enable keepalive."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:238
 msgid ""
 "Periodically send a command to the selected devices, so a watchdog rule "
 "on the device can cut power when OctoPrint stops checking in."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:263
-msgid "Enable keepalive."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:271
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:246
 msgid "Keepalive Interval"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:276
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:246
 msgid ""
 "Time between keepalive commands. Must be shorter than the timeout of the "
 "rule on the device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:287
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:259
 msgid "Keepalive Command"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:291
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:259
 msgid "Command sent to the device, for example Event KEEPALIVE=1"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:303
-msgid "Only send keepalive commands while a print is running."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:306
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:274
 msgid "Only while printing."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:313
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:274
+msgid "Only send keepalive commands while a print is running."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:281
 msgid "Cost per kWh"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:316
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:281
 msgid ""
 "Amount used to multiply total kWh by to estimate power cost. Leave 0 if "
 "you do not have a power reporting device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:325
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:291
 msgid "Data Retention"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:330
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:291
 msgid ""
 "Delete energy and sensor readings older than this many days. 0 keeps all "
 "readings."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:336
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:299
 msgid "days"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:343
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:306
 msgid "Request Timeout"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:348
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:306
 msgid ""
 "How many seconds to wait for responses from tasmota device before it is "
 "considered offline."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:353
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:399
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:737
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:754
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:854
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:867
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:895
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:907
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:945
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:981
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:313
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:352
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:599
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:613
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:697
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:707
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:729
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:738
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:767
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:794
 msgid "secs"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:363
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:324
+msgid "Enable debug logging."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:324
 msgid ""
 "Report additional information in plugin_tasmota_debug.log for "
 "troubleshooting."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:366
-msgid "Enable debug logging."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:337
+msgid "Power Off on Idle"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:378
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:337
 msgid ""
 "Automatically power off all relays with the option Off on Idle enabled "
 "after configured idle timeout, target temperature is reached, and "
 "timelapse is completed."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:381
-msgid "Power Off on Idle"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:389
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:345
 msgid "Abort Power Off Timeout"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:394
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:345
 msgid ""
 "Pop up will be displayed for this amount of time to allow for delaying "
 "power off of relays."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:407
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:360
 msgid "Idle Timeout"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:412
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:360
 msgid ""
 "Amount of time that will lapse before printer is considered idle and "
 "relays will be powered off."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:425
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:375
 msgid "Idle Target Temperature"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:430
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:375
 msgid "Power off will be delayed until all heaters reach this temperature."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:443
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:390
 msgid "GCode Commands to Ignore for Idle"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:447
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:390
 msgid ""
 "Comma separated list of gcode commands to ignore for determining printer "
 "idle state."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:458
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:402
 msgid "Heaters to Ignore for Idle"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:462
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:402
 msgid ""
 "Comma separated list of heaters to ignore for idle temperature. ie, for "
 "Prusa MK4 include X."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:476
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:418
+msgid "Wait for Timelapse"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:418
 msgid ""
 "When enabled idle power off will wait for timelapse to complete before "
 "powering off. Uncheck this to not wait, helpful for very long prints and "
 "timelapse rendering."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:479
-msgid "Wait for Timelapse"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:492
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:431
 msgid "Tasmota Editor"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:502
-msgid "IP address of your tasmota device."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:503
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:439
 msgid "IP"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:513
-msgid "Index of the relay, specifically used for multiple plug relay devices."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:439
+msgid "IP address of your tasmota device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:514
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:447
 msgid "Index"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:524
-msgid "Name to display on hover of the navbar button."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:447
+msgid "Index of the relay, specifically used for multiple plug relay devices."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:525
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:455
 msgid "Label"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:534
-msgid "Username to connect to Tasmota web interface if required."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:455
+msgid "Name to display on hover of the navbar button."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:535
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:460
 msgid "Username"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:544
-msgid "Password to connect to Tasmota web interface if required."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:460
+msgid "Username to connect to Tasmota web interface if required."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:545
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:465
 msgid "Password"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:554
-msgid "Sensor identifier for connected sensors, ie DHT11 or BME280"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:465
+msgid "Password to connect to Tasmota web interface if required."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:555
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:470
 msgid "Sensor Identifier"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:564
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:470
+msgid "Sensor identifier for connected sensors, ie DHT11 or BME280"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:477
 msgid "Use this button to check connectivity."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:568
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:480
 msgid "Verify"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:576
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:488
+msgid "LED"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:488
 msgid ""
 "Is an LED or WS2812 type device connected, enter brightness value as "
 "percentage."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:579
-msgid "LED"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:594
-msgid "Ignore on/off state, for example a sensor only device."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:597
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:503
 msgid "Hide"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:605
-msgid "Color to display when device is on."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:503
+msgid "Ignore on/off state, for example a sensor only device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:606
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:509
 msgid "On Color"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:615
-msgid "Color to display when device is off."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:509
+msgid "Color to display when device is on."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:616
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:514
 msgid "Off Color"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:623
-msgid "Color to display when device status is unknown."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:514
+msgid "Color to display when device is off."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:624
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:519
 msgid "Unknown Color"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:633
-msgid "Font Awesome icon class name for the navbar button."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:519
+msgid "Color to display when device status is unknown."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:634
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:526
 msgid "Icon Class"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:643
-msgid ""
-"Single-channel dimmable light: adds a brightness slider (Tasmota Dimmer "
-"command) next to the navbar button."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:526
+msgid "Font Awesome icon class name for the navbar button."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:644
-msgid "Dimmer"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:654
-msgid "Automatically power on when file is uploaded."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:658
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:538
 msgid "On with Upload"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:666
-msgid "Automatically power on when pressing Connect button."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:538
+msgid "Automatically power on when file is uploaded."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:670
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:547
 msgid "On with Connect"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:678
-msgid "Automatically power off when printer is idle."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:547
+msgid "Automatically power on when pressing Connect button."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:682
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:556
 msgid "Off on Idle"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:690
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:556
+msgid "Automatically power off when printer is idle."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:564
 msgid "Power off if temperature exceeds configured max temperatures."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:701
-msgid "Automatically power off this relay when Error Event Monitoring is enabled."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:706
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:574
 msgid "Off on Error"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:714
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:574
+msgid "Automatically power off this relay when Error Event Monitoring is enabled."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:584
+msgid "Off on Disconnect"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:584
 msgid ""
 "Automatically power off this relay when Disconnect Event Monitoring is "
 "enabled."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:719
-msgid "Off on Disconnect"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:728
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:593
 msgid ""
 "Automatically connect to your printer after configured delay from power "
 "on."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:744
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:607
 msgid ""
 "Automatically disconnect from printer and then power off relay after "
 "configured delay."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:761
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:622
+msgid "Off on Shutdown"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:622
 msgid ""
 "Automatically power off this relay when Shutdown Event Monitoring is "
 "enabled."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:766
-msgid "Off on Shutdown"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:774
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:631
 msgid "Prompt for confirmation before powering off via the navbar button."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:786
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:640
 msgid "Prompt for confirmation before powering off when a print is active."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:798
-msgid "Always ask for confirmation before powering off manually, even when idle."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:801
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:648
 msgid "Always Confirm Off"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:811
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:648
+msgid "Always ask for confirmation before powering off manually, even when idle."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:658
+msgid "Disable Manual Off"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:658
 msgid ""
 "Disable manual power off for this device. Automatic power off and G-code "
 "still work."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:814
-msgid "Disable Manual Off"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:668
+msgid "Send Keepalive"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:822
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:668
 msgid ""
 "Send the keepalive command configured in the plugin settings to this "
 "device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:827
-msgid "Send Keepalive"
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:676
+msgid "Dimmer"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:837
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:676
+msgid ""
+"Single-channel dimmable light: adds a brightness slider (Tasmota Dimmer "
+"command) next to the navbar button."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:686
+msgid "Use Countdown Timers"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:686
 msgid ""
 "Use tasmota's built in countdown functionality to offload the power "
 "operations. Helpful for safe shutdown of pi."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:840
-msgid "Use Countdown Timers"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:848
-msgid "Amount of delay in seconds for powering on device."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:849
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:692
 msgid "On Delay Countdown"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:861
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:902
-msgid "Amount of delay in seconds for powering off device."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:692
+msgid "Amount of delay in seconds for powering on device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:862
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:702
 msgid "Off Delay Countdown"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:876
-msgid ""
-"When checked this will enable the processing of M80 and M81 commands from"
-" gcode to power on/off device."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:702
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:734
+msgid "Amount of delay in seconds for powering off device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:878
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:715
 msgid "GCODE On"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:879
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:716
 msgid ""
 "Click to copy this G-code command for powering on the relay to the "
 "clipboard."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:880
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:717
 msgid "Off"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:881
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:718
 msgid ""
 "Click to copy this G-code command for powering off the relay to the "
 "clipboard."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:882
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:719
 msgid "Trigger"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:890
-msgid "Amount of delay in seconds before powering on device."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:719
+msgid ""
+"When checked this will enable the processing of M80 and M81 commands from"
+" gcode to power on/off device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:891
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:725
 msgid "GCODE On Delay"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:903
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:725
+msgid "Amount of delay in seconds before powering on device."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:734
 msgid "GCODE Off Delay"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:918
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:749
+msgid "Run System Command After On"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:749
 msgid ""
 "When checked will run the system command configured in setting below "
 "after sending on command to device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:921
-msgid "Run System Command After On"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:929
-msgid "System command to run after the on command is sent to device."
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:930
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:966
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:755
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:782
 msgid "System Command to Run"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:940
-msgid "Delay in seconds before system command is run."
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:755
+msgid "System command to run after the on command is sent to device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:941
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:977
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:763
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:790
 msgid "Delay"
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:954
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:763
+msgid "Delay in seconds before system command is run."
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:776
+msgid "Run System Command Before Off"
+msgstr ""
+
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:776
 msgid ""
 "When checked will run the system command configured in setting below "
 "before sending off command to device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:957
-msgid "Run System Command Before Off"
-msgstr ""
-
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:965
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:782
 msgid "System command to run before the off command is sent to device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:976
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:790
 msgid "Delay in seconds after system command is run before powering off device."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:991
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:804
 msgid "Make sure to click save in the main settings after making changes here."
 msgstr ""
 
-#: octoprint_tasmota/templates/tasmota_settings.jinja2:991
+#: octoprint_tasmota/templates/tasmota_settings.jinja2:804
 msgid "Close"
 msgstr ""
 

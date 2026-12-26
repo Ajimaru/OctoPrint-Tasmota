@@ -161,3 +161,8 @@ html.themeify #navbar_plugin_tasmota div.popover .arrow:after {
     border-bottom-color: #2f3136;
     border-top-color: #2f3136;
 }
+
+/* Bootstrap keeps .input-append on one line; long labels then run into the next column. */
+#TasmotaEditor .input-append > label {
+    white-space: normal;
+}

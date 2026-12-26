@@ -495,6 +495,7 @@ class tasmotaPlugin(
         css = [
             "vendor/css/fontawesome-iconpicker.css",
             "css/tasmota.css",
+            "css/settings_help.css",
         ]
 
         if not is_octoprint_compatible(">=1.5.0"):
@@ -513,6 +514,7 @@ class tasmotaPlugin(
                 "vendor/js/knockout-bootstrap.min.js",
                 "vendor/js/ko.observableDictionary.js",
                 "js/tasmota.js",
+                "js/settings_help.js",
             ],
             "css": css,
         }
