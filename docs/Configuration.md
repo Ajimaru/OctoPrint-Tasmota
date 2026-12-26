@@ -2,9 +2,10 @@
 
 # Configuration
 
-The settings are under **OctoPrint Settings → Tasmota**. The upper part lists your devices;
-the lower part holds the options that apply to all of them. Each device has its own options
-in the **Tasmota Editor**.
+The settings are under **OctoPrint Settings → Tasmota**, on the **Settings** tab. The upper
+part lists your devices; the lower part holds the options that apply to all of them. Each
+device has its own options in the **Tasmota Editor**. The **Info** tab links to this wiki and
+names the original maintainer.
 
 <img src="../assets/img/settings.png" width="640" alt="Tasmota settings with device list and general options">
 
@@ -16,46 +17,71 @@ in the **Tasmota Editor**.
 
 ## General options
 
-### Safety and events
+### Power on
 
-| Setting                              | Description                                                                                       |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Enable thermal runaway monitoring    | Power off devices with **Thermal Runaway** enabled when a temperature exceeds the maximum.        |
-| Max Bed Temp / Max Extruder Temp     | Limits for thermal runaway monitoring.                                                            |
-| Error Event Monitoring               | Power off devices with **Off on Error** when the printer reports an error.                       |
-| Disconnect Event Monitoring          | Power off devices with **Off on Disconnect** when the printer disconnects.                       |
-| Let heaters cool down first          | On an error or disconnect, wait until the heaters are below the idle target temperature before powering off. Thermal runaway always powers off at once. |
-| Shutdown Event Monitoring            | Power off devices with **Off on Shutdown** when OctoPrint shuts down.                            |
-| Upload Event Monitoring              | Power on devices with **On with Upload** when a file is uploaded with "print after upload".       |
-| Include uploads via web interface    | Also react to uploads from the web interface, not only from slicers.                             |
-| Automatically start print after on   | Start the uploaded print once the device is on and the printer has connected.                    |
-| Connect Event Monitoring             | Power on devices with **On with Connect** when you press **Connect** in OctoPrint.                |
+| Setting                            | Description                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| Upload Event Monitoring            | Power on devices with **On with Upload** when a file is uploaded with "print after upload". |
+| Include uploads via web interface  | Also react to uploads from the web interface, not only from slicers.                        |
+| Automatically start print after on | Start the uploaded print once the device is on and the printer has connected.               |
+| Connect Event Monitoring           | Power on devices with **On with Connect** when you press **Connect** in OctoPrint.          |
 
-### Status, cost and logging
+### Power off
 
-| Setting                   | Description                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------ |
-| Enable polling of status  | Check the state of all devices regularly.                                                        |
-| Polling Interval          | Minutes between two status checks.                                                               |
-| Cost per kWh              | Multiplied with the total kWh for the cost graph and the cost of each print; leave 0 without an energy-monitoring device. |
-| Data Retention            | Delete energy and sensor readings older than this many days; 0 keeps all readings.               |
-| Request Timeout           | Seconds to wait for a device before it counts as offline.                                        |
-| Enable keepalive          | Send a command to devices with **Send Keepalive** at a fixed interval, so a watchdog rule on the device can cut power when OctoPrint stops checking in (see below). |
-| Keepalive Interval / Command | Minutes between two commands, and the command sent (default `Event KEEPALIVE=1`).            |
-| Only while printing       | Send keepalive commands only while a print is running.                                           |
-| Enable debug logging      | Write details and error tracebacks to `plugin_tasmota_debug.log`; passwords are masked.         |
+| Setting                     | Description                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Error Event Monitoring      | Power off devices with **Off on Error** when the printer reports an error.                                                                              |
+| Disconnect Event Monitoring | Power off devices with **Off on Disconnect** when the printer disconnects.                                                                              |
+| Let heaters cool down first | On an error or disconnect, wait until the heaters are below the idle target temperature before powering off. Thermal runaway always powers off at once. |
+| Shutdown Event Monitoring   | Power off devices with **Off on Shutdown** when OctoPrint shuts down.                                                                                   |
 
-### Power off on idle
+### Power off when idle
 
-| Setting                          | Description                                                                                    |
-| -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Power Off on Idle                | Power off all devices with **Off on Idle** after the printer has been idle.                    |
-| Abort Power Off Timeout          | Seconds the "power off" countdown is shown, so you can cancel it.                              |
-| Idle Timeout                     | Minutes without activity before the printer counts as idle.                                    |
-| Idle Target Temperature          | Power off waits until all heaters (hotends, bed, chamber) are below this temperature.          |
-| GCode Commands to Ignore for Idle | Comma-separated commands that do not count as activity (default `M105`).                      |
-| Heaters to Ignore for Idle       | Heaters that are not checked against the idle target temperature.                              |
-| Wait for Timelapse               | Wait until the timelapse is rendered before powering off; turn off for very long renders.      |
+| Setting                           | Description                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| Power Off on Idle                 | Power off all devices with **Off on Idle** after the printer has been idle.               |
+| Abort Power Off Timeout           | Seconds the "power off" countdown is shown, so you can cancel it.                         |
+| Idle Timeout                      | Minutes without activity before the printer counts as idle.                               |
+| Idle Target Temperature           | Power off waits until all heaters (hotends, bed, chamber) are below this temperature.     |
+| GCode Commands to Ignore for Idle | Comma-separated commands that do not count as activity (default `M105`).                  |
+| Heaters to Ignore for Idle        | Heaters that are not checked against the idle target temperature.                         |
+| Wait for Timelapse                | Wait until the timelapse is rendered before powering off; turn off for very long renders. |
+
+### Thermal runaway
+
+| Setting                           | Description                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------ |
+| Enable thermal runaway monitoring | Power off devices with **Thermal Runaway** enabled when a temperature exceeds the maximum. |
+| Max Bed Temp / Max Extruder Temp  | Limits for thermal runaway monitoring.                                                     |
+
+### Status polling
+
+| Setting                  | Description                               |
+| ------------------------ | ----------------------------------------- |
+| Enable polling of status | Check the state of all devices regularly. |
+| Polling Interval         | Minutes between two status checks.        |
+
+### Keepalive
+
+| Setting                      | Description                                                                                                                                                         |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Enable keepalive             | Send a command to devices with **Send Keepalive** at a fixed interval, so a watchdog rule on the device can cut power when OctoPrint stops checking in (see below). |
+| Keepalive Interval / Command | Minutes between two commands, and the command sent (default `Event KEEPALIVE=1`).                                                                                   |
+| Only while printing          | Send keepalive commands only while a print is running.                                                                                                              |
+
+### Energy
+
+| Setting        | Description                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Cost per kWh   | Multiplied with the total kWh for the cost graph and the cost of each print; leave 0 without an energy-monitoring device. |
+| Data Retention | Delete energy and sensor readings older than this many days; 0 keeps all readings.                                        |
+
+### Advanced
+
+| Setting              | Description                                                                             |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| Request Timeout      | Seconds to wait for a device before it counts as offline.                               |
+| Enable debug logging | Write details and error tracebacks to `plugin_tasmota_debug.log`; passwords are masked. |
 
 ## Device options (Tasmota Editor)
 

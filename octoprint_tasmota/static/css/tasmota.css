@@ -26,7 +26,7 @@
 	min-height: 460px;
 }
 
-#settings_plugin_tasmota > table > thead > tr > th, #settings_plugin_tasmota > table > tbody > tr > td {
+#tasmota_settings_tab_settings > table > thead > tr > th, #tasmota_settings_tab_settings > table > tbody > tr > td {
 	border-bottom: 1px solid #ddd;
 	border-top: 1px solid #ddd;
 }
@@ -160,4 +160,9 @@ html.themeify #navbar_plugin_tasmota div.popover .arrow,
 html.themeify #navbar_plugin_tasmota div.popover .arrow:after {
     border-bottom-color: #2f3136;
     border-top-color: #2f3136;
+}
+
+/* Bootstrap keeps .input-append on one line; long labels then run into the next column. */
+#TasmotaEditor .input-append > label {
+    white-space: normal;
 }
