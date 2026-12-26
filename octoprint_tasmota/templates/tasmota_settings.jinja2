@@ -1,4 +1,13 @@
-<h4>{{ _("Tasmota Settings") }}</h4>
+<h2 style="font-size: 26px">
+    <img src="{{ url_for('plugin.tasmota.static', filename='img/tasmota.svg') }}"
+         alt=""
+         style="width: auto;
+                height: 32px;
+                vertical-align: calc(0.36em - 16px)">
+    Tasmota
+    <small style="font-size: 12px">{{ _("Version") }}: {{ plugin_tasmota_version }}</small>
+</h2>
+<hr>
 <table class="table table-condensed">
     <thead>
         <tr>
