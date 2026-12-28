@@ -93,7 +93,7 @@ names the original maintainer.
 | ------------------------------ | ------------------------------------------------------------------------------------------- |
 | IP                             | IP or host name of the Tasmota device.                                                      |
 | Index                          | Relay number on multi-relay devices; 1 for single-relay devices.                            |
-| Label                          | Name shown when hovering the navbar button.                                                 |
+| Label                          | Name shown when hovering the navbar button and in the energy graph.                         |
 | Username / Password            | Credentials of the device's web admin; the user name is `admin`.                            |
 | Sensor Identifier              | Name of a connected sensor, e.g. `DHT11` or `BME280`; its values are recorded and graphed.  |
 | Verify                         | Test that the plugin can reach the device.                                                  |

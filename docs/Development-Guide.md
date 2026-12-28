@@ -14,6 +14,7 @@ pip install -e .
 pre-commit install
 
 python -m pytest tests
+node --test tests/js/*.test.js                # JavaScript tests, needs only Node.js
 pre-commit run --all-files
 ```
 
@@ -34,8 +35,9 @@ JavaScript function, class and method a JSDoc block: they are what the
 without them; anonymous callbacks passed as object properties (`success:`, `read:`, ...)
 are exempt. Check the whole plugin with `python .github/scripts/check_code_docs.py`.
 
-Unit tests live in `tests/`. CI does not run them yet; it runs the hooks, builds the wheel
-and loads it on OctoPrint 1.x and 2.x.
+Unit tests live in `tests/`. CI runs the Python tests on OctoPrint 1.x and 2.x, the hooks and
+the translation check, builds the wheel and loads it. It does not run the JavaScript tests in
+`tests/js/`, so run those yourself after a change to `tasmota.js`.
 
 ## Project layout
 
@@ -48,7 +50,8 @@ and loads it on OctoPrint 1.x and 2.x.
 | `octoprint_tasmota/static/vendor/`         | Bundled third-party JS, CSS and fonts (Plotly, icon picker).                   |
 | `octoprint_tasmota/templates/`             | Navbar, sidebar, tab and settings templates.                                   |
 | `translations/`                            | Babel catalogs (see `translations/README.txt`).                                |
-| `tests/`                                   | Unit tests (pytest), so far for the energy/sensor data query.                  |
+| `tests/`                                   | Unit tests (pytest).                                                           |
+| `tests/js/`                                | Node.js tests: the energy graph.                                               |
 
 ## Architecture
 
@@ -104,7 +107,8 @@ SimpleAPI under `/api/plugin/tasmota`. Commands need the **Control Devices** per
 `GET /api/plugin/tasmota?getEnergyData=true&start_date=…&end_date=…` returns the energy and
 sensor data for the graph: one row per device, `"ip:idx"` followed by comma-joined timestamps
 and values. A missing reading is an empty entry, so every value list stays as long as the
-timestamps (`query_series()` in `__init__.py`).
+timestamps (`query_series()` in `__init__.py`). The view model adds the device names and the
+units (`tasmotaGraphNames()` and `plotEnergyData()` in `tasmota.js`).
 
 ## Translations
 

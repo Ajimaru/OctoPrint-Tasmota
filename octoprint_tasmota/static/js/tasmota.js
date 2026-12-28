@@ -5,6 +5,79 @@
  * Author: jneilliii
  * License: AGPLv3
  */
+
+/**
+ * Names of the devices in the energy graph.
+ *
+ * @param {Object[]} plugs - Configured devices with `ip`, `idx` and `label`.
+ * @returns {Map<string, string>} Name per "ip:idx", the key the server sends with each
+ *     series: the label, with "ip:idx" added when several devices share it. Devices
+ *     without a label are left out.
+ */
+function tasmotaGraphNames(plugs) {
+    const labels = new Map();
+    const uses = new Map();
+    plugs.forEach(function (plug) {
+        const label = String(plug.label || "").trim();
+        if (label !== "") {
+            labels.set(plug.ip + ":" + plug.idx, label);
+            uses.set(label, (uses.get(label) || 0) + 1);
+        }
+    });
+    const names = new Map();
+    labels.forEach(function (label, key) {
+        names.set(key, uses.get(label) > 1 ? label + " (" + key + ")" : label);
+    });
+    return names;
+}
+
+/**
+ * Escape a text for Plotly, which reads simple HTML and "%{…}" placeholders in names
+ * and hover boxes.
+ *
+ * @param {string} text - Text to show as it is.
+ * @returns {string} The escaped text.
+ */
+function tasmotaPlotText(text) {
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/%/g, "&#37;");
+}
+
+/**
+ * Axis title of a reading, with its unit in brackets.
+ *
+ * @param {Object} metric - Reading with `label` and `suffix`, its unit as put after a value.
+ * @returns {string} E.g. "Power (W)", or only the label of a reading without a unit.
+ */
+function tasmotaAxisTitle(metric) {
+    const unit = metric.suffix.trim();
+    return unit === "" ? metric.label : metric.label + " (" + unit + ")";
+}
+
+/**
+ * Plotly template for the hover box: device, value with unit, time.
+ *
+ * @param {string} plug - Escaped name of the device.
+ * @param {Object} metric - Reading with `label`, `suffix` and `decimals`.
+ * @returns {string} Value for a trace's `hovertemplate`.
+ */
+function tasmotaHoverTemplate(plug, metric) {
+    return (
+        "<b>" +
+        plug +
+        "</b><br>" +
+        metric.label +
+        ": %{y:." +
+        metric.decimals +
+        "f}" +
+        metric.suffix +
+        "<br>%{x|%b %-d, %Y, %H:%M}<extra></extra>"
+    );
+}
+
 $(function () {
     /**
      * View model behind the navbar buttons, the Tasmota tab and the settings.
@@ -388,20 +461,47 @@ $(function () {
                 })
                 .done(function (data) {
                     //update plotly graph here.
-                    var energy_labels = [
-                        0,
-                        0,
-                        gettext("Current"),
-                        gettext("Power"),
-                        gettext("Total")
+                    var metrics = {
+                        total: {label: gettext("Total"), suffix: " kWh", decimals: 3},
+                        current: {label: gettext("Current"), suffix: " A", decimals: 3},
+                        power: {label: gettext("Power"), suffix: " W", decimals: 1},
+                        cost: {label: gettext("Cost"), suffix: "", decimals: 3},
+                        // The device decides between °C and °F and only sends the number.
+                        temperature: {
+                            label: gettext("Temperature"),
+                            suffix: "°",
+                            decimals: 1
+                        },
+                        humidity: {label: gettext("Humidity"), suffix: " %", decimals: 1}
+                    };
+                    // By column of the server's rows, after the device and the timestamps.
+                    var energy_metrics = [
+                        null,
+                        null,
+                        metrics.current,
+                        metrics.power,
+                        metrics.total
                     ];
-                    var sensor_labels = [
-                        0,
-                        0,
-                        gettext("Temperature"),
-                        gettext("Humidity")
+                    var sensor_metrics = [
+                        null,
+                        null,
+                        metrics.temperature,
+                        metrics.humidity
                     ];
                     var traces = [];
+
+                    var plug_names = tasmotaGraphNames(
+                        ko.toJS(self.settings.settings.plugins.tasmota.arrSmartplugs())
+                    );
+                    /**
+                     * Name of a series in the graph; a removed device only has its address.
+                     *
+                     * @param {string} series - "ip:idx" as sent by the server.
+                     * @returns {string} Escaped name.
+                     */
+                    var plug_name = function (series) {
+                        return tasmotaPlotText(plug_names.get(series) || series);
+                    };
 
                     var inherited_bg_color = self.getInheritedBackgroundColor(
                         document.getElementById("tab_plugin_tasmota")
@@ -440,7 +540,7 @@ $(function () {
                                   : data.sensor_data.length > 0
                                     ? 600
                                     : 300,
-                        showlegend: false,
+                        showlegend: self.legend_visible(),
                         /* legend: {"orientation": "h"}, */
                         xaxis: {
                             type: "date",
@@ -475,7 +575,8 @@ $(function () {
                         paper_bgcolor: background_color,
                         font: {
                             color: foreground_color
-                        }
+                        },
+                        hoverlabel: {align: "left"}
                     };
 
                     var options = {
@@ -489,7 +590,7 @@ $(function () {
 
                     if (data.sensor_data.length > 0 && data.energy_data.length == 0) {
                         // sensor data only
-                        layout.yaxis.title.text = gettext("Temperature");
+                        layout.yaxis.title.text = tasmotaAxisTitle(metrics.temperature);
                         layout["xaxis2"] = {
                             automargin: true,
                             anchor: "y2",
@@ -501,7 +602,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: gettext("Humidity")},
+                            title: {text: tasmotaAxisTitle(metrics.humidity)},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -517,7 +618,7 @@ $(function () {
                         data.energy_data.length > 0
                     ) {
                         // power data only
-                        layout.yaxis.title.text = gettext("Total");
+                        layout.yaxis.title.text = tasmotaAxisTitle(metrics.total);
                         layout["xaxis2"] = {
                             anchor: "y2",
                             mirror: true,
@@ -528,7 +629,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: gettext("Current")},
+                            title: {text: tasmotaAxisTitle(metrics.current)},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -549,7 +650,7 @@ $(function () {
                         };
                         layout["yaxis3"] = {
                             automargin: true,
-                            title: {text: gettext("Power")},
+                            title: {text: tasmotaAxisTitle(metrics.power)},
                             hoverformat: ".3f",
                             anchor: "x3",
                             tickangle: -45,
@@ -571,7 +672,7 @@ $(function () {
                         };
                         layout["yaxis4"] = {
                             automargin: true,
-                            title: {text: gettext("Cost")},
+                            title: {text: tasmotaAxisTitle(metrics.cost)},
                             hoverformat: ".3f",
                             anchor: "x4",
                             tickangle: -45,
@@ -587,7 +688,7 @@ $(function () {
                         data.energy_data.length > 0
                     ) {
                         // sensor and power data
-                        layout.yaxis.title.text = gettext("Total");
+                        layout.yaxis.title.text = tasmotaAxisTitle(metrics.total);
                         layout["xaxis2"] = {
                             anchor: "y2",
                             mirror: true,
@@ -598,7 +699,7 @@ $(function () {
                         };
                         layout["yaxis2"] = {
                             automargin: true,
-                            title: {text: gettext("Current")},
+                            title: {text: tasmotaAxisTitle(metrics.current)},
                             hoverformat: ".3f",
                             anchor: "x2",
                             tickangle: -45,
@@ -619,7 +720,7 @@ $(function () {
                         };
                         layout["yaxis3"] = {
                             automargin: true,
-                            title: {text: gettext("Power")},
+                            title: {text: tasmotaAxisTitle(metrics.power)},
                             hoverformat: ".3f",
                             anchor: "x3",
                             tickangle: -45,
@@ -641,7 +742,7 @@ $(function () {
                         };
                         layout["yaxis4"] = {
                             automargin: true,
-                            title: {text: gettext("Cost")},
+                            title: {text: tasmotaAxisTitle(metrics.cost)},
                             hoverformat: ".3f",
                             anchor: "x4",
                             tickangle: -45,
@@ -662,7 +763,7 @@ $(function () {
                         };
                         layout["yaxis5"] = {
                             automargin: true,
-                            title: {text: gettext("Temperature")},
+                            title: {text: tasmotaAxisTitle(metrics.temperature)},
                             hoverformat: ".3f",
                             anchor: "x5",
                             tickangle: -45,
@@ -684,7 +785,7 @@ $(function () {
                         };
                         layout["yaxis6"] = {
                             automargin: true,
-                            title: {text: gettext("Humidity")},
+                            title: {text: tasmotaAxisTitle(metrics.humidity)},
                             hoverformat: ".3f",
                             anchor: "x6",
                             tickangle: -45,
@@ -717,19 +818,24 @@ $(function () {
 
                     for (var i = 0; i < data.energy_data.length; i++) {
                         for (var j = 2; j < data.energy_data[i].length; j++) {
-                            var trace = {mode: "lines"};
+                            var metric = energy_metrics[j];
+                            var plug = plug_name(data.energy_data[i][0]);
+                            var trace = {
+                                mode: "lines",
+                                name: plug + " " + metric.label,
+                                hovertemplate: tasmotaHoverTemplate(plug, metric)
+                            };
                             var trace_cost = {
                                 x: [],
                                 y: [],
                                 mode: "lines",
                                 name: _.sprintf(gettext("%(plug)s Cost"), {
-                                    plug: data.energy_data[i][0]
+                                    plug: plug
                                 }),
+                                hovertemplate: tasmotaHoverTemplate(plug, metrics.cost),
                                 xaxis: "x4",
                                 yaxis: "y4"
                             };
-                            trace["name"] =
-                                data.energy_data[i][0] + " " + energy_labels[j];
                             trace["x"] = self.splitSeries(data.energy_data[i][1]);
                             trace["y"] = self.splitSeries(data.energy_data[i][j]);
                             if (trace["x"] === null || trace["y"] === null) {
@@ -772,9 +878,13 @@ $(function () {
 
                     for (i = 0; i < data.sensor_data.length; i++) {
                         for (j = 2; j < data.sensor_data[i].length; j++) {
-                            trace = {mode: "lines"};
-                            trace["name"] =
-                                data.sensor_data[i][0] + " " + sensor_labels[j];
+                            metric = sensor_metrics[j];
+                            plug = plug_name(data.sensor_data[i][0]);
+                            trace = {
+                                mode: "lines",
+                                name: plug + " " + metric.label,
+                                hovertemplate: tasmotaHoverTemplate(plug, metric)
+                            };
                             trace["x"] = self.splitSeries(data.sensor_data[i][1]);
                             trace["y"] = self.splitSeries(data.sensor_data[i][j]);
                             // A reading the sensor never reports gets no trace.
