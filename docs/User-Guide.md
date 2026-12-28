@@ -59,6 +59,17 @@ along, a range picked in the past stays as it is.
 A value a sensor does not report (a temperature-only sensor has no humidity) gets no curve,
 and a single missing reading leaves a gap in its curve.
 
+<img src="../assets/img/energy-hover.png" width="588" alt="Power curve with the box that names the device, its power in watts and the time">
+
+Point at a curve to see the device, the reading with its unit and the time. Devices are shown
+with their **Label**. Without a label the graph shows `IP:index` instead, and devices that
+share a label get it added, e.g. `Light (192.0.2.13:1)`. Readings of a device that is no
+longer set up stay in the graph as `IP:index`.
+
+Temperatures are plotted as the device sends them, in °C or °F depending on its own setting
+(`SetOption8`), so the graph only shows `°`. The cost has no unit; it is in the currency of
+your **Cost per kWh**.
+
 ## Automatic switching
 
 - **Power on** when you press **Connect** or upload a file with "print after upload", and
