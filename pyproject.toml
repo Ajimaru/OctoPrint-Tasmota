@@ -1,7 +1,5 @@
 [build-system]
-requires = [
-    "setuptools>=68",
-]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -16,9 +14,8 @@ dependencies = [
     "requests",
     "uptime",
 ]
-dynamic = [
-    "license",
-]
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 
 [project.entry-points."octoprint.plugin"]
 tasmota = "octoprint_tasmota"
