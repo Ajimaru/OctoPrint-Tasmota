@@ -117,19 +117,72 @@ def test_turn_on_with_backlog_delay_and_follow_up_actions(make_plugin, timers):
     plugin.powerOffWhenIdle = True
     plugin._reset_idle_timer = mock.Mock()
     plugin._printer.is_closed_or_error.return_value = True
-    plugin._settings.global_get = mock.Mock(side_effect=lambda path: "/dev/ttyUSB0")
 
     with mock.patch.object(octoprint_tasmota.requests, "get") as get:
         plugin.turn_on("10.0.0.7", "1")
 
     assert get.call_args.kwargs["params"]["cmnd"] == "backlog delay 20;Power1 on;"
     connect, system = timers
-    assert (connect.interval, connect.function) == (5, plugin._printer.connect)
-    assert connect.kwargs == {"port": "/dev/ttyUSB0", "baudrate": "/dev/ttyUSB0"}
+    assert (connect.interval, connect.function) == (5, plugin._connect_printer)
     assert (system.interval, system.args) == (3, ["echo on"])
     assert connect.started and system.started and connect.daemon
     plugin._reset_idle_timer.assert_called_once_with()
     assert messages(plugin)[-1] == {"currentState": "on", "ip": "10.0.0.7", "idx": "1"}
+
+
+def global_settings(plugin, values):
+    """Let `global_get` answer from a dict of dotted paths, None for the rest."""
+    plugin._settings.global_get = mock.Mock(
+        side_effect=lambda path: values.get(".".join(path))
+    )
+
+
+@pytest.mark.parametrize(
+    ("connector", "parameters"),
+    [
+        ("serial", {"port": "/dev/ttyUSB0", "baudrate": 115200}),
+        ("moonraker", {"host": "192.0.2.20", "port": 7125, "apikey": "secret"}),
+        ("bambu", {"host": "192.0.2.21", "serial": "0", "access_code": "secret"}),
+    ],
+)
+def test_auto_connect_uses_the_saved_connection(make_plugin, connector, parameters):
+    """OctoPrint 2 falls back to the serial port if no connector is named."""
+    plugin = make_plugin()
+    global_settings(
+        plugin,
+        {
+            "printerConnection.preferred.connector": connector,
+            "printerConnection.preferred.parameters": parameters,
+            "serial.port": "/dev/ttyACM0",
+        },
+    )
+
+    plugin._connect_printer()
+
+    plugin._printer.connect.assert_called_once_with(
+        connector=connector, parameters=parameters
+    )
+    assert "secret" not in str(plugin._logger.mock_calls)
+
+
+def test_auto_connect_on_octoprint_1_uses_the_serial_settings(make_plugin):
+    plugin = make_plugin()
+    global_settings(plugin, {"serial.port": "/dev/ttyUSB0", "serial.baudrate": 115200})
+
+    plugin._connect_printer()
+
+    plugin._printer.connect.assert_called_once_with(port="/dev/ttyUSB0", baudrate=115200)
+
+
+def test_auto_connect_failure_is_logged(make_plugin):
+    """It runs in a timer thread, nobody else would report the exception."""
+    plugin = make_plugin()
+    global_settings(plugin, {"printerConnection.preferred.connector": "moonraker"})
+    plugin._printer.connect.side_effect = RuntimeError("no such connector")
+
+    plugin._connect_printer()
+
+    plugin._logger.exception.assert_called_once()
 
 
 def test_turn_on_failure_is_logged_without_state_change(make_plugin):

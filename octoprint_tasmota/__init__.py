@@ -807,6 +807,32 @@ class tasmotaPlugin(
             )
             self._timelapse_active = False
 
+    def _connect_printer(self):
+        """Connect to the printer with the connection saved in OctoPrint.
+
+        OctoPrint 2 connects through a connector (serial, Moonraker, Bambu, …)
+        and takes the serial one if none is named. OctoPrint 1 only knows the
+        serial port.
+        """
+        try:
+            preferred = ["printerConnection", "preferred"]
+            connector = self._settings.global_get([*preferred, "connector"])
+            if connector:
+                self._logger.info("Connecting to the printer via %s", connector)
+                self._printer.connect(
+                    connector=connector,
+                    parameters=self._settings.global_get([*preferred, "parameters"])
+                    or {},
+                )
+            else:
+                self._logger.info("Connecting to the printer")
+                self._printer.connect(
+                    port=self._settings.global_get(["serial", "port"]),
+                    baudrate=self._settings.global_get(["serial", "baudrate"]),
+                )
+        except Exception:
+            self._logger.exception("Could not connect to the printer")
+
     ##~~ SimpleApiPlugin mixin
 
     def turn_on(self, plugip, plugidx):
@@ -858,15 +884,7 @@ class tasmotaPlugin(
 
         if chk.upper() in ["ON", "1"]:
             if plug["autoConnect"] and self._printer.is_closed_or_error():
-                self._logger.info(self._settings.global_get(["serial"]))
-                c = threading.Timer(
-                    int(plug["autoConnectDelay"]),
-                    self._printer.connect,
-                    kwargs={
-                        "port": self._settings.global_get(["serial", "port"]),
-                        "baudrate": self._settings.global_get(["serial", "baudrate"]),
-                    },
-                )
+                c = threading.Timer(int(plug["autoConnectDelay"]), self._connect_printer)
                 c.daemon = True
                 c.start()
             if plug["sysCmdOn"]:
