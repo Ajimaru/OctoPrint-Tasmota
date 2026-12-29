@@ -113,7 +113,7 @@ names the original maintainer.
 | Off on Error         | Power off when the printer reports an error.                                                      |
 | Off on Disconnect    | Power off when the printer disconnects.                                                           |
 | Off on Shutdown      | Power off when OctoPrint shuts down.                                                              |
-| Auto Connect         | Connect to the printer this many seconds after powering on.                                       |
+| Auto Connect         | Connect to the printer this many seconds after powering on, with the connection saved in OctoPrint (serial, Moonraker, Bambu, …). |
 | Auto Disconnect      | Disconnect from the printer this many seconds before powering off.                               |
 | Warning Prompt       | Ask before powering off from the navbar.                                                          |
 | Warn While Printing  | Ask before powering off while a print is running.                                                 |
