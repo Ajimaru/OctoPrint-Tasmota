@@ -354,6 +354,8 @@ $(function () {
             moment().subtract(1, "days").format("YYYY-MM-DDTHH:mm")
         );
         self.graph_end_date = ko.observable(moment().format("YYYY-MM-DDTHH:mm"));
+        // The end the plugin set itself; any other end was picked by hand.
+        self.graph_followed_end = self.graph_end_date();
 
         /** OctoPrint callback: load the device list from the settings. */
         self.onBeforeBinding = function () {
@@ -942,7 +944,8 @@ $(function () {
          */
         self.onTabChange = function (current, previous) {
             if (current === "#tab_plugin_tasmota") {
-                self.plotEnergyData();
+                // The page may have been loaded long ago.
+                self.refreshGraph();
                 self.startGraphRefresh();
             } else if (previous === "#tab_plugin_tasmota") {
                 self.stopGraphRefresh();
@@ -967,25 +970,37 @@ $(function () {
         };
 
         /**
+         * Whether the graph shows the readings up to now: nobody picked another
+         * end, or the one picked is about now.
+         *
+         * @returns {boolean} False for an end picked in the past or the future.
+         */
+        self.graphFollowsNow = function () {
+            var end = self.graph_end_date();
+            return (
+                end === self.graph_followed_end ||
+                Math.abs(moment().diff(moment(end), "minutes")) <=
+                    2 * self.graphRefreshMinutes()
+            );
+        };
+
+        /**
          * Redraw the graph. A range that ends "now" moves along; a range picked
-         * by hand in the past is left as it is.
+         * by hand is left as it is.
          */
         self.refreshGraph = function () {
             if (self.processing_api_request()) {
                 return;
             }
             var window_minutes = self.graphWindowMinutes();
-            if (
-                window_minutes !== undefined &&
-                moment().diff(moment(self.graph_end_date()), "minutes") <=
-                    2 * self.graphRefreshMinutes()
-            ) {
+            if (window_minutes !== undefined && self.graphFollowsNow()) {
                 self.graph_end_date(moment().format("YYYY-MM-DDTHH:mm"));
                 self.graph_start_date(
                     moment()
                         .subtract(window_minutes, "minutes")
                         .format("YYYY-MM-DDTHH:mm")
                 );
+                self.graph_followed_end = self.graph_end_date();
             }
             self.plotEnergyData();
         };
@@ -1229,6 +1244,12 @@ $(function () {
                     console.log("plug data:" + ko.toJSON(plug));
                 }
 
+                // A device that does not answer is reported with every poll. That is
+                // news only when it answered before or when its button was clicked.
+                var is_news =
+                    self.arrSmartplugsStates.get(data.ip + "_" + data.idx)() !==
+                        data.currentState || self.processing.indexOf(data.ip) !== -1;
+
                 var has_dimmer = data.dimmer !== undefined && data.dimmer !== null;
                 if (has_dimmer) {
                     self.arrSmartplugsDimmer.set(data.ip + "_" + data.idx, data.dimmer);
@@ -1303,7 +1324,11 @@ $(function () {
                         ko.utils.unwrapObservable(plug.sensor_identifier) &&
                         data.sensor_data
                     );
-                if (["on", "off"].indexOf(data.currentState) === -1 && !sensor_only) {
+                if (
+                    ["on", "off"].indexOf(data.currentState) === -1 &&
+                    !sensor_only &&
+                    is_news
+                ) {
                     new PNotify({
                         title: gettext("Tasmota Error"),
                         text: _.sprintf(
