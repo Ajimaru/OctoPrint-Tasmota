@@ -3,103 +3,9 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
+const {build, plug} = require("./view-model");
 
-const FILE = path.join(__dirname, "../../octoprint_tasmota/static/js/tasmota.js");
 const TIMES = "2026-12-04 05:00:00.123456,2026-12-04 05:01:00.654321";
-
-/** The few parts of Knockout the view model needs here, without change tracking. */
-const observable = (value) => {
-    const read = (...args) => (args.length ? (value = args[0]) : value);
-    read.subscribe = () => {};
-    return read;
-};
-const toJS = (value) => {
-    if (typeof value === "function") {
-        return toJS(value());
-    }
-    if (Array.isArray(value)) {
-        return value.map(toJS);
-    }
-    return value && typeof value === "object"
-        ? Object.fromEntries(Object.entries(value).map(([key, v]) => [key, toJS(v)]))
-        : value;
-};
-const ko = {
-    observable,
-    observableArray: (items) => observable(items || []),
-    observableDictionary: () => ({get: () => observable()}),
-    pureComputed: (read) => read,
-    toJS
-};
-
-const PNotify = function () {};
-PNotify.prototype.options = {confirm: {}};
-
-const moment = () => {
-    const now = {subtract: () => now, format: () => "2026-12-04T05:00"};
-    return now;
-};
-
-/** A configured device as the settings hold it: every field is an observable. */
-const plug = (ip, idx, label) => {
-    const fields = {ip: observable(ip), idx: observable(idx)};
-    // Devices saved by old versions may lack a field.
-    return label === undefined ? fields : {...fields, label: observable(label)};
-};
-
-/**
- * Build the view model as OctoPrint does. `draw` answers the graph's request with
- * `data` and returns what the graph library is told to draw. `translate` stands in for
- * the interface language.
- */
-const build = (plugs, translate = (text) => text) => {
-    const drawn = [];
-    let answer;
-    const request = {
-        always: (done) => (done(), request),
-        done: (done) => (done(answer), request)
-    };
-    const context = vm.createContext({
-        $: (arg) => (typeof arg === "function" ? arg() : {css: () => "rgb(0, 0, 0)"}),
-        _: {
-            sprintf: (text, values) =>
-                text.replace(/%\((\w+)\)s/g, (_match, key) => values[key])
-        },
-        ko,
-        moment,
-        PNotify,
-        gettext: translate,
-        console: {log() {}},
-        document: {getElementById: () => ({})},
-        OctoPrint: {simpleApiGet: () => request},
-        Plotly: {
-            react: (_id, traces, layout) => drawn.push({traces: [...traces], layout}),
-            relayout() {}
-        },
-        OCTOPRINT_VIEWMODELS: []
-    });
-    context.window = {getComputedStyle: () => ({backgroundColor: "rgb(9, 9, 9)"})};
-    vm.runInContext(fs.readFileSync(FILE, "utf8"), context, {filename: FILE});
-
-    const tasmota = {arrSmartplugs: observable(plugs), cost_rate: observable(0.25)};
-    const Model = context.OCTOPRINT_VIEWMODELS[0][0];
-    const model = new Model([
-        {settings: {plugins: {tasmota}}},
-        {hasPermission: () => true},
-        {},
-        {permissions: {}}
-    ]);
-    model.getInheritedBackgroundColor = () => "rgb(9, 9, 9)";
-    const draw = (data) => {
-        answer = {energy_data: [], sensor_data: [], ...data};
-        model.plotEnergyData();
-        return drawn.at(-1);
-    };
-    return {model, draw};
-};
 
 const energy = (key) => [key, TIMES, "0.512,0.5", "120,119", "7.68,7.7"];
 const sensor = (key) => [key, TIMES, "21.5,21.6", "36,37"];
@@ -239,4 +145,73 @@ test("the legend stays as chosen when the graph is drawn again", () => {
     assert.equal(draw(data).layout.showlegend, true);
     model.toggle_legend();
     assert.equal(draw(data).layout.showlegend, false);
+});
+
+test("opening the tab long after the page was loaded shows the last day up to now", () => {
+    const {openTab} = build([]);
+
+    assert.deepEqual(openTab("2026-12-04T05:40"), [
+        "2026-12-03 05:40",
+        "2026-12-04 05:40"
+    ]);
+});
+
+test("without polling the tab opens with the readings up to now, too", () => {
+    const {tasmota, openTab} = build([]);
+    tasmota.polling_enabled(false);
+
+    assert.equal(openTab("2026-12-04T05:40")[1], "2026-12-04 05:40");
+});
+
+test("the open graph catches up after the computer slept", () => {
+    const {openTab, refresh} = build([]);
+    openTab("2026-12-04T05:00");
+
+    assert.equal(refresh("2026-12-04T05:01")[1], "2026-12-04 05:01");
+    assert.equal(refresh("2026-12-04T09:30")[1], "2026-12-04 09:30");
+});
+
+test("a start picked by hand sets how far back the graph goes", () => {
+    const {model, openTab} = build([]);
+    model.graph_start_date("2026-12-04T03:00");
+
+    assert.deepEqual(openTab("2026-12-04T05:40"), [
+        "2026-12-04 03:40",
+        "2026-12-04 05:40"
+    ]);
+});
+
+test("a range picked in the past stays as it is", () => {
+    const {model, openTab, refresh} = build([]);
+    const past = ["2026-12-01 08:00", "2026-12-01 20:00"];
+    openTab("2026-12-04T05:00");
+    model.graph_start_date("2026-12-01T08:00");
+    model.graph_end_date("2026-12-01T20:00");
+
+    assert.deepEqual(refresh("2026-12-04T05:01"), past);
+    assert.deepEqual(openTab("2026-12-04T09:30"), past);
+});
+
+test("a range picked to end later stays as it is", () => {
+    const {model, openTab, refresh} = build([]);
+    openTab("2026-12-04T05:00");
+    model.graph_start_date("2026-12-04T04:00");
+    model.graph_end_date("2026-12-04T23:59");
+
+    assert.deepEqual(refresh("2026-12-04T05:01"), [
+        "2026-12-04 04:00",
+        "2026-12-04 23:59"
+    ]);
+});
+
+test("a range picked to end now moves along", () => {
+    const {model, openTab, refresh} = build([]);
+    openTab("2026-12-04T05:00");
+    model.graph_start_date("2026-12-04T03:01");
+    model.graph_end_date("2026-12-04T05:01");
+
+    assert.deepEqual(refresh("2026-12-04T05:02"), [
+        "2026-12-04 03:02",
+        "2026-12-04 05:02"
+    ]);
 });

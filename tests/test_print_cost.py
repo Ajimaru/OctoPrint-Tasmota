@@ -1,5 +1,8 @@
 """Energy cost of a print from the devices' kWh meters."""
 
+import sqlite3
+from contextlib import closing
+from datetime import datetime, timedelta
 from unittest import mock
 
 import pytest
@@ -10,10 +13,27 @@ PLUGS = [{"ip": "10.0.0.1", "idx": "1"}, {"ip": "10.0.0.2", "idx": "1"}]
 
 
 @pytest.fixture
-def plugin(make_plugin):
+def plugin(make_plugin, tmp_path):
     plugin = make_plugin(arrSmartplugs=PLUGS, cost_rate=0.5)
     plugin._file_manager = mock.Mock()
+    plugin.energy_db_path = str(tmp_path / "energy_data.db")
+    with closing(sqlite3.connect(plugin.energy_db_path)) as db:
+        db.execute(
+            "CREATE TABLE energy_data(id INTEGER PRIMARY KEY, ip TEXT, idx TEXT, "
+            "timestamp TEXT, current REAL, power REAL, total REAL, voltage REAL)"
+        )
     return plugin
+
+
+def polled(plugin, ip, total, minutes_ago, idx="1"):
+    """Store a reading as a poll some minutes ago would have."""
+    timestamp = (datetime.today() - timedelta(minutes=minutes_ago)).isoformat(" ")
+    with closing(sqlite3.connect(plugin.energy_db_path)) as db:
+        db.execute(
+            "INSERT INTO energy_data(ip, idx, timestamp, total) VALUES(?,?,?,?)",
+            [ip, idx, timestamp, total],
+        )
+        db.commit()
 
 
 def meters(plugin, readings):
@@ -87,6 +107,60 @@ def test_devices_without_a_meter_or_with_a_reset_meter_are_skipped(plugin):
     )
 
     assert stored_cost(plugin) == 0
+
+
+@pytest.mark.parametrize(
+    "start, last_poll, end",
+    [(None, 9.9, 10.4), (9.9, 10.4, None)],
+    ids=["print start", "print end"],
+)
+def test_a_device_that_does_not_answer_counts_with_its_last_poll(
+    plugin, start, last_poll, end
+):
+    polled(plugin, "10.0.0.1", last_poll, minutes_ago=1)
+    # None of these may take its place: older, another relay, another device.
+    polled(plugin, "10.0.0.1", 9.0, minutes_ago=5)
+    polled(plugin, "10.0.0.1", 1.0, minutes_ago=0, idx="2")
+    polled(plugin, "10.0.0.2", 3.0, minutes_ago=0)
+
+    run_print(
+        plugin, {"10.0.0.1": start, "10.0.0.2": 3.0}, {"10.0.0.1": end, "10.0.0.2": 3.0}
+    )
+
+    # (10.4 - 9.9) kWh * 0.5
+    assert stored_cost(plugin) == pytest.approx(0.25)
+
+
+def test_an_old_poll_is_no_substitute_for_the_meter(plugin):
+    # What the device used since then would all be charged to this print.
+    polled(plugin, "10.0.0.1", 2.0, minutes_ago=3 * 24 * 60)
+
+    run_print(
+        plugin, {"10.0.0.1": None, "10.0.0.2": 3.0}, {"10.0.0.1": 10.4, "10.0.0.2": 3.2}
+    )
+
+    assert stored_cost(plugin) == pytest.approx(0.1)
+
+
+def test_a_poll_without_a_meter_reading_is_passed_over(plugin):
+    polled(plugin, "10.0.0.1", 9.9, minutes_ago=2)
+    polled(plugin, "10.0.0.1", None, minutes_ago=1)
+
+    run_print(
+        plugin, {"10.0.0.1": None, "10.0.0.2": 3.0}, {"10.0.0.1": 10.4, "10.0.0.2": 3.0}
+    )
+
+    assert stored_cost(plugin) == pytest.approx(0.25)
+
+
+def test_a_broken_database_does_not_stop_the_print_start(plugin):
+    plugin.energy_db_path = plugin.energy_db_path + ".missing"
+
+    run_print(
+        plugin, {"10.0.0.1": None, "10.0.0.2": 3.0}, {"10.0.0.1": 10.4, "10.0.0.2": 3.2}
+    )
+
+    assert stored_cost(plugin) == pytest.approx(0.1)
 
 
 def test_storage_without_metadata_does_not_break_the_handler(plugin):

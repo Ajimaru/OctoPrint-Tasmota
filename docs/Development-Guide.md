@@ -51,7 +51,7 @@ the translation check, builds the wheel and loads it. It does not run the JavaSc
 | `octoprint_tasmota/templates/`             | Navbar, sidebar, tab and settings templates.                                   |
 | `translations/`                            | Babel catalogs (see `translations/README.txt`).                                |
 | `tests/`                                   | Unit tests (pytest).                                                           |
-| `tests/js/`                                | Node.js tests: the energy graph.                                               |
+| `tests/js/`                                | Node.js tests: the energy graph and the device states.                         |
 
 ## Architecture
 

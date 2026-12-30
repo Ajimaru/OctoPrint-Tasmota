@@ -21,7 +21,8 @@ cannot be switched off from the navbar at all; automatic power off still works.
 
 With **Cost per kWh** set, the energy a print used (the difference of each device's kWh meter
 between print start and end) is multiplied with the rate and stored with the file as its last
-power cost.
+power cost. A device that does not answer at that moment counts with its last poll, as long as
+that is less than an hour old.
 
 Devices marked as **Dimmer** get a small arrow next to their icon. It opens a slider that sets
 the brightness from 1 to 100 % (Tasmota's `Dimmer` command); the value is sent when the slider
@@ -54,8 +55,9 @@ small SQLite databases in the plugin's data folder.
 The **Tasmota** tab plots total energy, current, power and cost (total kWh × **Cost per
 kWh**) for devices with power monitoring, plus temperature and humidity of attached sensors.
 Pick the time range with **Start** and **End** and click **Update**; the legend can be toggled.
-With polling on, the open graph is redrawn at the polling interval; a range that ends now moves
-along, a range picked in the past stays as it is.
+Unless you pick another **End**, the range ends now whenever you open the tab, and with polling
+on the open graph is redrawn and moves along at the polling interval. A range with an **End** in
+the past or in the future stays as it is.
 A value a sensor does not report (a temperature-only sensor has no humidity) gets no curve,
 and a single missing reading leaves a gap in its curve.
 
@@ -97,8 +99,11 @@ after the Pi has shut down.
 
 ### A device stays grey (unknown)
 
-Check the IP and index with **Verify** in the editor, and the **Request Timeout**. On Tasmota
-15.5.0 or newer, enable `SetOption128 ON` on the device.
+The device did not answer. An error message tells you once when that happens, and again when you
+click the grey icon. After a short dropout of the Wi-Fi the next poll brings the colour back.
+
+If the device stays grey, check the IP and index with **Verify** in the editor, and the
+**Request Timeout**. On Tasmota 15.5.0 or newer, enable `SetOption128 ON` on the device.
 
 ### Nothing in the energy graph
 

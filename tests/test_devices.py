@@ -318,15 +318,19 @@ def test_status_without_address_returns_nothing(make_plugin):
     assert make_plugin().check_status("", "1") is None
 
 
-def test_check_statuses_prunes_once_and_reports_every_device(make_plugin):
+def test_a_poll_prunes_once_and_reports_every_device_once(make_plugin):
     plugin = make_plugin(arrSmartplugs=[device(), device(ip="10.0.0.8")])
     plugin._prune_databases = mock.Mock()
-    plugin.check_status = mock.Mock(side_effect=lambda ip, idx: {"ip": ip})
+    answers = [reply({"StatusSTS": {"POWER": "ON"}}), OSError("down")]
 
-    plugin.check_statuses()
+    with mock.patch.object(octoprint_tasmota.requests, "get", side_effect=answers):
+        plugin.check_statuses()
 
     plugin._prune_databases.assert_called_once_with()
-    assert messages(plugin) == [{"ip": "10.0.0.7"}, {"ip": "10.0.0.8"}]
+    assert [(m["ip"], m["currentState"]) for m in messages(plugin)] == [
+        ("10.0.0.7", "on"),
+        ("10.0.0.8", "unknown"),
+    ]
 
 
 # --- dimmer and SetOption26 ------------------------------------------------------------

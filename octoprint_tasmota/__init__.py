@@ -10,6 +10,7 @@ import re
 import sqlite3
 import threading
 import time
+from contextlib import closing
 from datetime import datetime, timedelta
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
@@ -102,6 +103,10 @@ PRINTING_STATES = (
     "FINISHING",
     "CANCELLING",
 )
+
+# How old the last poll of a device may be to stand in for a meter that does not
+# answer at the start or end of a print. What was used since then counts wrongly.
+MAX_METER_AGE = timedelta(hours=1)
 
 
 def redact_credentials(text):
@@ -990,9 +995,7 @@ class tasmotaPlugin(
         ):
             self._prune_databases()
         for plug in self._settings.get(["arrSmartplugs"]):
-            self._plugin_manager.send_plugin_message(
-                self._identifier, self.check_status(plug["ip"], plug["idx"])
-            )
+            self.check_status(plug["ip"], plug["idx"])
 
     def check_status(self, plugip, plugidx):
         """Query a plug's power and sensor state and send it to the frontend.
@@ -2006,13 +2009,36 @@ class tasmotaPlugin(
         return "%s:%s" % (plug["ip"], plug["idx"])
 
     def _energy_total(self, plug):
-        """Current kWh meter reading of a device, or None if it reports none."""
+        """
+        Current kWh meter reading of a device, or the one of its last poll if it does
+        not answer. None if there is neither.
+        """
         status = self.check_status(plug["ip"], plug["idx"])
         total = self.deep_get(status, ["energy_data", "Total"], default=None)
+        if total is None:
+            total = self._last_polled_total(plug)
         try:
             return None if total is None else float(total)
         except (TypeError, ValueError):
             return None
+
+    def _last_polled_total(self, plug):
+        """Newest stored kWh meter reading of a device, or None without a recent one."""
+        since = (datetime.today() - MAX_METER_AGE).isoformat(" ")
+        try:
+            with closing(sqlite3.connect(self.energy_db_path)) as db:
+                row = db.execute(
+                    "SELECT total FROM energy_data WHERE ip = ? AND idx = ? "
+                    "AND timestamp >= ? AND total IS NOT NULL "
+                    "ORDER BY timestamp DESC LIMIT 1",
+                    [plug["ip"], plug["idx"], since],
+                ).fetchone()
+        except sqlite3.Error as e:
+            self._tasmota_logger.warning(
+                "Could not read the last meter reading of %s: %s" % (plug["ip"], e)
+            )
+            return None
+        return None if row is None else row[0]
 
     def _print_energy_used(self):
         """
