@@ -401,6 +401,35 @@
                         </div>
                     </div>
                     <div class="control-group span6">
+                        <label class="control-label">{{ _("Currency") }}{{ help(_('Symbol shown with the cost in the energy graph. Amounts are not converted.')) }}</label>
+                        <div class="controls">
+                            <select class="input input-medium"
+                                    data-bind="value: settings.settings.plugins.tasmota.cost_currency, valueAllowUnset: true">
+                                <option value="">{{ _("No symbol") }}</option>
+                                <option value="€">€ (EUR)</option>
+                                <option value="$">$ (USD, AUD, CAD, NZD)</option>
+                                <option value="£">£ (GBP)</option>
+                                <option value="CHF">CHF</option>
+                                <option value="¥">¥ (JPY, CNY)</option>
+                                <option value="kr">kr (DKK, NOK, SEK)</option>
+                                <option value="Kč">Kč (CZK)</option>
+                                <option value="zł">zł (PLN)</option>
+                                <option value="Ft">Ft (HUF)</option>
+                                <option value="lei">lei (RON)</option>
+                                <option value="₺">₺ (TRY)</option>
+                                <option value="₴">₴ (UAH)</option>
+                                <option value="₽">₽ (RUB)</option>
+                                <option value="₹">₹ (INR)</option>
+                                <option value="₩">₩ (KRW)</option>
+                                <option value="₪">₪ (ILS)</option>
+                                <option value="R">R (ZAR)</option>
+                                <option value="R$">R$ (BRL)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row-fluid">
+                    <div class="control-group span6">
                         <label class="control-label">{{ _("Data Retention") }}{{ help(_('Delete energy and sensor readings older than this many days. 0 keeps all readings.')) }}</label>
                         <div class="controls">
                             <div class="input-append">
