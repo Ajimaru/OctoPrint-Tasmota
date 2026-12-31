@@ -71,7 +71,8 @@ longer set up stay in the graph as `IP:index`.
 Temperatures are plotted as the device sends them, in °C or °F depending on its own setting
 (`SetOption8`), so the graph only shows `°`. The cost is in the currency of your **Cost per
 kWh**. Pick its symbol under **Currency** in the settings to see it at the axis and in the box;
-without one the cost has no unit.
+without one the cost has no unit. The details of a file in OctoPrint's file list show the cost of
+its last print as **Last power cost**, with the same symbol.
 
 ## Automatic switching
 

@@ -83,7 +83,8 @@ const plug = (ip, idx, label) => {
 /**
  * Build the view model as OctoPrint does. `draw` answers the graph's request with
  * `data` and returns what the graph library is told to draw. `translate` stands in for
- * the interface language. `notices` collects the popups the user gets to see.
+ * the interface language. `files` is OctoPrint's file list, which the plugin extends.
+ * `notices` collects the popups the user gets to see.
  */
 const build = (plugs, translate = (text) => text) => {
     clock.now = "2026-12-04T05:00";
@@ -142,10 +143,12 @@ const build = (plugs, translate = (text) => text) => {
         debug_logging: observable(false)
     };
     const Model = context.OCTOPRINT_VIEWMODELS[0][0];
+    const settings = {settings: {plugins: {tasmota}}};
+    const files = {};
     const model = new Model([
-        {settings: {plugins: {tasmota}}},
+        settings,
         {hasPermission: () => true},
-        {},
+        files,
         {permissions: {}}
     ]);
     model.getInheritedBackgroundColor = () => "rgb(9, 9, 9)";
@@ -162,7 +165,7 @@ const build = (plugs, translate = (text) => text) => {
     };
     const openTab = (time) => at(time, () => model.onTabChange("#tab_plugin_tasmota"));
     const refresh = (time) => at(time, () => timers.at(-1)());
-    return {model, draw, tasmota, openTab, refresh, notices};
+    return {model, draw, tasmota, settings, files, openTab, refresh, notices};
 };
 
 module.exports = {build, plug};

@@ -76,7 +76,7 @@ names the original maintainer.
 | Setting        | Description                                                                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Cost per kWh   | Multiplied with the total kWh for the cost graph and the cost of each print; leave 0 without an energy-monitoring device. |
-| Currency       | Symbol shown with the cost in the energy graph, picked from a list; amounts are not converted.                            |
+| Currency       | Symbol shown with the cost in the energy graph and in the file list, picked from a list; amounts are not converted.       |
 | Data Retention | Delete energy and sensor readings older than this many days; 0 keeps all readings.                                        |
 
 ### Advanced

@@ -177,7 +177,19 @@ $(function () {
         });
 
         /**
-         * Extend the file list's details with model size, filament and the estimated power cost.
+         * Currency symbol picked in the settings, as put after an amount.
+         *
+         * @returns {string} A space and the symbol, not escaped; empty without a symbol and
+         *     as long as the settings are not loaded, which the file list does not wait for.
+         */
+        self.currencySuffix = function () {
+            var settings = self.settings.settings;
+            var currency = settings ? settings.plugins.tasmota.cost_currency() : "";
+            return currency ? " " + currency : "";
+        };
+
+        /**
+         * Extend the file list's details with model size, filament and the last power cost.
          *
          * @param {Object} data - File entry.
          * @returns {string} HTML for the details popover.
@@ -259,6 +271,7 @@ $(function () {
                     gettext("Last power cost") +
                     ": " +
                     data["statistics"]["lastPowerCost"]["_default"] +
+                    _.escape(self.currencySuffix()) +
                     "<br>";
             }
             return output;
@@ -463,16 +476,13 @@ $(function () {
                 })
                 .done(function (data) {
                     //update plotly graph here.
-                    var currency = tasmotaPlotText(
-                        self.settings.settings.plugins.tasmota.cost_currency() || ""
-                    );
                     var metrics = {
                         total: {label: gettext("Total"), suffix: " kWh", decimals: 3},
                         current: {label: gettext("Current"), suffix: " A", decimals: 3},
                         power: {label: gettext("Power"), suffix: " W", decimals: 1},
                         cost: {
                             label: gettext("Cost"),
-                            suffix: currency === "" ? "" : " " + currency,
+                            suffix: tasmotaPlotText(self.currencySuffix()),
                             decimals: 3
                         },
                         // The device decides between °C and °F and only sends the number.

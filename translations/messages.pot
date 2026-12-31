@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: i18n@octoprint.org\n"
-"POT-Creation-Date: 2026-12-31 17:20+0100\n"
+"POT-Creation-Date: 2026-12-31 18:46+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -39,129 +39,129 @@ msgstr ""
 msgid "Enable Automatic Power Off"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:191
+#: octoprint_tasmota/static/js/tasmota.js:203
 msgid "Model size"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:206
-#: octoprint_tasmota/static/js/tasmota.js:222
+#: octoprint_tasmota/static/js/tasmota.js:218
+#: octoprint_tasmota/static/js/tasmota.js:234
 msgid "Filament"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:224
+#: octoprint_tasmota/static/js/tasmota.js:236
 msgid "Tool"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:234
+#: octoprint_tasmota/static/js/tasmota.js:246
 msgid "Estimated print time"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:245
+#: octoprint_tasmota/static/js/tasmota.js:257
 msgid "Last printed"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:251
+#: octoprint_tasmota/static/js/tasmota.js:263
 msgid "Last print time"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:259
+#: octoprint_tasmota/static/js/tasmota.js:271
 msgid "Last power cost"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:280
+#: octoprint_tasmota/static/js/tasmota.js:293
 msgid "Cancel Power Off"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:470
+#: octoprint_tasmota/static/js/tasmota.js:480
 msgid "Total"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:471
+#: octoprint_tasmota/static/js/tasmota.js:481
 msgid "Current"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:472
+#: octoprint_tasmota/static/js/tasmota.js:482
 msgid "Power"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:474
+#: octoprint_tasmota/static/js/tasmota.js:484
 msgid "Cost"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:480
+#: octoprint_tasmota/static/js/tasmota.js:490
 msgid "Temperature"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:484
+#: octoprint_tasmota/static/js/tasmota.js:494
 msgid "Humidity"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:565
-#: octoprint_tasmota/static/js/tasmota.js:812
+#: octoprint_tasmota/static/js/tasmota.js:575
+#: octoprint_tasmota/static/js/tasmota.js:822
 msgid "No Data"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:841
+#: octoprint_tasmota/static/js/tasmota.js:851
 #, python-format
 msgid "%(plug)s Cost"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1144
+#: octoprint_tasmota/static/js/tasmota.js:1154
 msgid "Thermal runaway was triggered previously."
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1147
+#: octoprint_tasmota/static/js/tasmota.js:1157
 msgid "Thermal runaway was triggered from the bed."
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1150
+#: octoprint_tasmota/static/js/tasmota.js:1160
 msgid "Thermal runaway was triggered from the extruder."
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1155
+#: octoprint_tasmota/static/js/tasmota.js:1165
 msgid "Unknown thermal runaway type."
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1163
-#: octoprint_tasmota/static/js/tasmota.js:1340
-#: octoprint_tasmota/static/js/tasmota.js:1451
+#: octoprint_tasmota/static/js/tasmota.js:1173
+#: octoprint_tasmota/static/js/tasmota.js:1350
+#: octoprint_tasmota/static/js/tasmota.js:1461
 msgid "Tasmota Error"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1200
+#: octoprint_tasmota/static/js/tasmota.js:1210
 #, python-format
 msgid "Powering off in %(seconds)s s"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1271
+#: octoprint_tasmota/static/js/tasmota.js:1281
 #: octoprint_tasmota/templates/tasmota_navbar.jinja2:17
 #: octoprint_tasmota/templates/tasmota_navbar.jinja2:29
 msgid "Brightness"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1342
+#: octoprint_tasmota/static/js/tasmota.js:1352
 #, python-format
 msgid ""
 "Status %(state)s for %(ip)s. Double check the IP address or hostname in "
 "the Tasmota settings."
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1453
+#: octoprint_tasmota/static/js/tasmota.js:1463
 #, python-format
 msgid "Could not set the brightness of %(plug)s: %(error)s"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1563
+#: octoprint_tasmota/static/js/tasmota.js:1573
 msgid ""
 "SetOption26 needs to be updated to ON for proper operation. Would you "
 "like to set that option now?"
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1582
+#: octoprint_tasmota/static/js/tasmota.js:1592
 msgid "SetOption26 updated to ON for proper operation."
 msgstr ""
 
-#: octoprint_tasmota/static/js/tasmota.js:1592
+#: octoprint_tasmota/static/js/tasmota.js:1602
 msgid "Tasmota device responded and is configured properly."
 msgstr ""
 
@@ -545,7 +545,9 @@ msgid "Currency"
 msgstr ""
 
 #: octoprint_tasmota/templates/tasmota_settings.jinja2:404
-msgid "Symbol shown with the cost in the energy graph. Amounts are not converted."
+msgid ""
+"Symbol shown with the cost in the energy graph and in the file list. "
+"Amounts are not converted."
 msgstr ""
 
 #: octoprint_tasmota/templates/tasmota_settings.jinja2:408
