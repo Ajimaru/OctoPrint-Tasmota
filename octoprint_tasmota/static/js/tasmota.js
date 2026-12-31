@@ -463,11 +463,18 @@ $(function () {
                 })
                 .done(function (data) {
                     //update plotly graph here.
+                    var currency = tasmotaPlotText(
+                        self.settings.settings.plugins.tasmota.cost_currency() || ""
+                    );
                     var metrics = {
                         total: {label: gettext("Total"), suffix: " kWh", decimals: 3},
                         current: {label: gettext("Current"), suffix: " A", decimals: 3},
                         power: {label: gettext("Power"), suffix: " W", decimals: 1},
-                        cost: {label: gettext("Cost"), suffix: "", decimals: 3},
+                        cost: {
+                            label: gettext("Cost"),
+                            suffix: currency === "" ? "" : " " + currency,
+                            decimals: 3
+                        },
                         // The device decides between °C and °F and only sends the number.
                         temperature: {
                             label: gettext("Temperature"),
@@ -678,7 +685,7 @@ $(function () {
                             hoverformat: ".3f",
                             anchor: "x4",
                             tickangle: -45,
-                            tickformat: ".1f",
+                            tickformat: ".2f",
                             mirror: true,
                             rangemode: "nonnegative",
                             tickcolor: foreground_color,
@@ -748,7 +755,7 @@ $(function () {
                             hoverformat: ".3f",
                             anchor: "x4",
                             tickangle: -45,
-                            tickformat: ".1f",
+                            tickformat: ".2f",
                             mirror: true,
                             rangemode: "nonnegative",
                             tickcolor: foreground_color,

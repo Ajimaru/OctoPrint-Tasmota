@@ -69,8 +69,9 @@ share a label get it added, e.g. `Light (192.0.2.13:1)`. Readings of a device th
 longer set up stay in the graph as `IP:index`.
 
 Temperatures are plotted as the device sends them, in °C or °F depending on its own setting
-(`SetOption8`), so the graph only shows `°`. The cost has no unit; it is in the currency of
-your **Cost per kWh**.
+(`SetOption8`), so the graph only shows `°`. The cost is in the currency of your **Cost per
+kWh**. Pick its symbol under **Currency** in the settings to see it at the axis and in the box;
+without one the cost has no unit.
 
 ## Automatic switching
 

@@ -312,6 +312,8 @@ class tasmotaPlugin(
             "event_on_upload_monitoring_always": False,
             "event_on_upload_monitoring_start_print": False,
             "cost_rate": 0,
+            # symbol shown with the cost in the energy graph
+            "cost_currency": "",
             "request_timeout": 3,
             # periodic command for a watchdog rule on the device
             "keepalive_enabled": False,

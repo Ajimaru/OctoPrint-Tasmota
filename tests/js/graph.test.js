@@ -71,6 +71,40 @@ test("the axis titles carry the unit, whatever kind of data there is", () => {
     assert.deepEqual(titles(draw({})), ["No Data"]);
 });
 
+test("the cost carries the currency from the settings", () => {
+    const {tasmota, draw} = build([plug("192.0.2.1", "1", "Printer")]);
+    const energy_data = [energy("192.0.2.1:1")];
+    const sensor_data = [sensor("192.0.2.1:1")];
+    const cost = ({traces}) => hover(traces.find((t) => t.name === "Printer Cost"))[1];
+
+    for (const data of [{energy_data}, {energy_data, sensor_data}]) {
+        tasmota.cost_currency("€");
+        assert.equal(titles(draw(data))[3], "Cost (€)");
+        assert.equal(cost(draw(data)), "Cost: 1.920 €");
+        tasmota.cost_currency("");
+        assert.equal(titles(draw(data))[3], "Cost");
+        assert.equal(cost(draw(data)), "Cost: 1.920");
+    }
+});
+
+test("a currency that is not from the list is shown as typed", () => {
+    const {tasmota, draw} = build([]);
+    tasmota.cost_currency("<b>%");
+    const {layout, traces} = draw({energy_data: [energy("192.0.2.1:1")]});
+
+    assert.equal(layout.yaxis4.title.text, "Cost (&lt;b&gt;&#37;)");
+    assert.ok(traces.some((t) => t.hovertemplate.includes(" &lt;b&gt;&#37;<br>")));
+});
+
+test("the cost axis shows cents", () => {
+    const {draw} = build([]);
+    const energy_data = [energy("192.0.2.1:1")];
+    const sensor_data = [sensor("192.0.2.1:1")];
+
+    assert.equal(draw({energy_data}).layout.yaxis4.tickformat, ".2f");
+    assert.equal(draw({energy_data, sensor_data}).layout.yaxis4.tickformat, ".2f");
+});
+
 test("readings are named in the language of the interface", () => {
     const german = {Power: "Leistung"};
     const {draw} = build([plug("192.0.2.1", "1", "Printer")], (t) => german[t] || t);

@@ -136,6 +136,7 @@ const build = (plugs, translate = (text) => text) => {
     const tasmota = {
         arrSmartplugs: observable(plugs),
         cost_rate: observable(0.25),
+        cost_currency: observable(""),
         polling_enabled: observable(true),
         polling_interval: observable("1"),
         debug_logging: observable(false)
